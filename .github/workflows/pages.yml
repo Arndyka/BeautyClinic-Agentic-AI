@@ -1,0 +1,47 @@
+name: Verify and deploy BeautyClinic
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: beautyclinic-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify backend behavior
+        run: python -m unittest test_server -v
+      - name: Check browser JavaScript
+        run: |
+          for file in static/*.js; do node --check "$file"; done
+      - name: Validate workflow JSON
+        run: |
+          python -c "import json,pathlib; files=list(pathlib.Path('n8n').glob('*.json')); assert files; [json.loads(p.read_text(encoding='utf-8-sig')) for p in files]; print('Validated', len(files), 'n8n workflow files')"
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: static
+      - uses: actions/deploy-pages@v5
+        id: deployment
+

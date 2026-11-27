@@ -1,0 +1,45 @@
+services:
+  clinic:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_ALLOWED_HOSTS: clinic:8765
+      APP_ALLOWED_ORIGINS: http://127.0.0.1:8765,http://localhost:8765
+      COOKIE_SECURE: "false"
+      AGENT_BACKEND: n8n
+      N8N_WORKFLOW_MODE: ${N8N_WORKFLOW_MODE:-simulation}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/beautyclinic-${N8N_WORKFLOW_MODE:-simulation}
+      N8N_BRIDGE_SECRET: ${N8N_BRIDGE_SECRET:?Run python n8n/setup.py first}
+      ADMIN_KEY: ${ADMIN_KEY:?Run python n8n/setup.py first}
+    volumes:
+      - clinic_data:/app/data
+    restart: unless-stopped
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.8
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      TZ: Asia/Jakarta
+      GENERIC_TIMEZONE: Asia/Jakarta
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Run python n8n/setup.py first}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
+      EXECUTIONS_DATA_PRUNE: "true"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+    restart: unless-stopped
+volumes:
+  clinic_data:
+  n8n_data:

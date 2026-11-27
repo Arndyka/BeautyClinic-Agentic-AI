@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototipe agen konsultasi, rekomendasi produk, dan reservasi klinik kecantikan.">
+  <title>BeautyClinic — Konsultasi & Perawatan</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke konten</a>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="BeautyClinic beranda"><span class="brand-mark">bc<span>✦</span></span><span>BeautyClinic<small>care, thoughtfully.</small></span></a>
+    <div class="nav-caption">RUANG PERAWATAN ANDA</div>
+    <nav aria-label="Navigasi utama">
+      <button class="nav-button active" data-tab="consult" aria-current="page"><span aria-hidden="true">✦</span><span>Konsultasi<small>Temukan kebutuhan Anda</small></span></button>
+      <button class="nav-button" data-tab="bookings"><span aria-hidden="true">▦</span><span>Reservasi Saya<small>Atur jadwal kunjungan</small></span></button>
+      <button class="nav-button" data-tab="admin"><span aria-hidden="true">◫</span><span>Panel Klinik<small>Kelola slot & reservasi</small></span></button>
+    </nav>
+    <div class="sidebar-note"><span class="tiny-label">PROYEK AGENTIC AI</span><strong>Perawatan dimulai<br>dengan memahami.</strong><p>Klinik, katalog, dan harga pada prototipe ini adalah contoh fiktif.</p><div class="sidebar-footer">Tugas Besar · Kelompok 3 orang</div></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="topbar"><span class="breadcrumb">BeautyClinic <span>/</span> <strong id="page-name">Konsultasi</strong></span><span id="mode-badge" class="mode-badge">Menghubungkan…</span></header>
+    <div id="global-error" class="alert error" role="alert" hidden></div>
+    <section class="runtime-panel" aria-label="Mode aplikasi"><p id="runtime-description">Memeriksa mode aplikasi…</p><div><a href="https://github.com/Arndyka/BeautyClinic-Agentic-AI" target="_blank" rel="noopener noreferrer">Kode proyek</a><a href="https://github.com/Arndyka/BeautyClinic-Agentic-AI#menjalankan-n8n-lokal" target="_blank" rel="noopener noreferrer">Panduan n8n lokal</a></div></section>
+    <section id="tab-consult" class="tab-panel">
+      <div class="hero">
+        <div class="hero-copy"><span class="eyebrow">PERSONAL CARE, PERSONAL CHOICE</span><h1>Kenali kebutuhan kulit.<br><em>Rencanakan perawatannya.</em></h1><p>Ceritakan kebutuhan Anda, lihat pilihan perawatan dan produk, lalu pilih waktu konsultasi yang sesuai.</p><div class="hero-tags"><span>Rekomendasi sesuai kebutuhan</span><span>Produk tambahan opsional</span></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><div class="bottle bottle-back"><div></div><span>bc<br><small>DAILY CARE</small></span></div><div class="bottle bottle-front"><div></div><span>bc<br><small>ESSENTIALS</small></span></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span><span class="art-caption">A little care. Every day.</span></div>
+      </div>
+      <div class="notice"><span aria-hidden="true">ⓘ</span><p id="disclaimer">Asisten membantu informasi dan penjadwalan. Kelayakan tindakan dan keputusan medis ditentukan tenaga medis.</p></div>
+      <div class="workspace">
+        <div class="left-column">
+          <section class="card profile-card" aria-labelledby="profile-title"><div class="section-heading"><span class="step-number">01</span><div><span class="eyebrow">MULAI DARI ANDA</span><h2 id="profile-title">Ceritakan kebutuhan</h2></div></div>
+            <form id="profile-form">
+              <label for="concern">Apa yang ingin Anda konsultasikan?</label><textarea id="concern" rows="3" maxlength="1000" placeholder="Contoh: kulit terasa kering, ingin konsultasi dan mencari pelembap." required></textarea>
+              <div class="form-row"><div><label for="skin-type">Jenis kulit menurut Anda</label><select id="skin-type"><option value="unknown">Belum tahu</option><option value="dry">Kering</option><option value="oily">Berminyak</option><option value="combination">Kombinasi</option><option value="normal">Normal</option><option value="sensitive">Sensitif</option></select></div><div><label for="budget">Anggaran produk tambahan</label><div class="input-prefix"><span>Rp</span><input id="budget" type="text" inputmode="numeric" value="250.000" aria-describedby="budget-hint"></div></div></div>
+              <p id="budget-hint" class="field-hint">Anggaran ini khusus produk tambahan, di luar biaya konsultasi.</p>
+              <label for="allergies">Alergi bahan yang diketahui</label><input id="allergies" maxlength="300" placeholder="Contoh: fragrance, niacinamide; kosong jika tidak ada">
+              <fieldset class="owned"><legend>Produk yang sudah dimiliki</legend><div class="check-row"><label><input type="checkbox" name="owned" value="cleanser"> Pembersih</label><label><input type="checkbox" name="owned" value="moisturizer"> Pelembap</label><label><input type="checkbox" name="owned" value="sunscreen"> Sunscreen</label></div></fieldset>
+              <label class="check-label review-check"><input id="needs-review" type="checkbox"><span>Saya sedang hamil/menyusui, menjalani pengobatan, atau perlu peninjauan tenaga medis.</span></label>
+              <button type="submit" id="recommend-button" class="button primary full">Lihat rekomendasi saya</button><p class="field-hint center">Gunakan data contoh untuk demonstrasi.</p>
+            </form>
+          </section>
+          <section class="card chat-card" aria-labelledby="chat-title"><div class="chat-heading"><span class="agent-avatar" aria-hidden="true">✦</span><div><h2 id="chat-title">Asisten BeautyClinic</h2><span class="small muted">Tanya katalog & jadwal konsultasi</span></div></div><div id="chat-messages" class="chat-messages" role="log" aria-live="polite"><div class="bubble assistant">Halo! Saya membantu mencari informasi perawatan, produk, dan slot konsultasi. Apa yang ingin Anda ketahui?</div></div><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">Pesan untuk asisten</label><input id="chat-input" placeholder="Tulis pertanyaan Anda…" maxlength="1500" required><button class="button primary" id="chat-send" type="submit">Kirim</button></form><details class="trace-box"><summary>Aktivitas alat agent</summary><div id="agent-trace" class="small muted">Aktivitas akan muncul setelah percakapan.</div></details></section>
+        </div>
+        <div class="right-column">
+          <section class="card" aria-labelledby="recommend-title"><div class="section-heading"><span class="step-number">02</span><div><span class="eyebrow">PILIHAN UNTUK ANDA</span><h2 id="recommend-title">Perawatan & produk</h2></div></div><p id="recommend-message" class="section-description">Isi kebutuhan di sebelah kiri untuk mendapatkan pilihan dari katalog contoh.</p><div id="recommend-alert" class="alert" hidden></div><h3 class="subheading">Mulai dengan konsultasi</h3><div id="service-list" class="service-list"></div><div class="product-heading"><h3 class="subheading">Lengkapi perawatan di rumah</h3><span class="subtle-badge">Opsional</span></div><div id="product-list" class="product-list"><div class="empty compact"><span aria-hidden="true">✧</span><p>Produk ditampilkan setelah kebutuhan Anda dipahami.</p></div></div><p id="product-note" class="field-hint">Pilih hanya yang Anda perlukan. Tidak ada produk yang dipilih otomatis.</p></section>
+          <section class="card booking-card" aria-labelledby="booking-title"><div class="section-heading"><span class="step-number">03</span><div><span class="eyebrow">WAKTU UNTUK DIRI SENDIRI</span><h2 id="booking-title">Jadwalkan konsultasi</h2></div></div><div class="form-row"><div><label for="booking-date">Tanggal kunjungan</label><input type="date" id="booking-date"></div><div><label for="doctor">Tenaga konsultasi</label><select id="doctor"></select></div></div><div class="slot-label"><span class="small">Waktu tersedia <span class="muted">· WIB</span></span><span class="slot-legend"><i></i> Tersedia</span></div><div id="slots" class="slots" role="group" aria-label="Pilihan waktu konsultasi"></div><label for="customer-name">Nama pengunjung</label><input id="customer-name" placeholder="Nama untuk reservasi" maxlength="100"><div class="booking-total"><span>Estimasi total<strong id="estimate-total">Rp0</strong></span><span id="estimate-description" class="small muted">Konsultasi + produk pilihan</span></div><button id="review-booking" type="button" class="button primary full">Tinjau reservasi</button><p class="field-hint center">Konfirmasi dilakukan pada langkah berikutnya. Tanpa pembayaran daring.</p></section>
+        </div>
+      </div>
+    </section>
+    <section id="tab-bookings" class="tab-panel" hidden><div class="page-intro"><span class="eyebrow">RUANG KUNJUNGAN ANDA</span><h1>Reservasi Saya</h1><p>Lihat detail, ganti jadwal, atau batalkan reservasi dari sesi browser ini.</p></div><div class="section-toolbar"><p class="muted small">Jadwal ditampilkan dalam Waktu Indonesia Barat.</p><button id="refresh-bookings" class="button secondary">Muat ulang</button></div><div id="booking-list" class="booking-list"></div></section>
+    <section id="tab-admin" class="tab-panel" hidden><div class="page-intro"><span class="eyebrow">OPERASIONAL KLINIK</span><h1>Panel Klinik</h1><p>Pantau reservasi dan atur ketersediaan waktu konsultasi.</p></div><section class="card admin-access"><label for="admin-key">Kunci akses admin lokal</label><div class="inline-form"><input id="admin-key" type="password" autocomplete="off" placeholder="Masukkan ADMIN_KEY"><button id="admin-login" class="button primary">Buka panel</button></div><p class="field-hint">Untuk demo lokal, kunci bawaan: <code>demo-admin</code>. Ubah melalui ADMIN_KEY sebelum digunakan di luar demo.</p></section><div id="admin-content" hidden><div id="admin-stats" class="stats-grid"></div><section class="card"><h2>Kelola slot</h2><div class="form-row"><div><label for="admin-date">Tanggal</label><input id="admin-date" type="date"></div><div><label for="admin-doctor">Tenaga konsultasi</label><select id="admin-doctor"></select></div></div><p class="field-hint">Klik slot kosong untuk memblokir atau membuka kembali. Slot dengan reservasi aktif tidak boleh diblokir.</p><div id="admin-slots" class="slots"></div></section><section class="card admin-bookings"><h2>Daftar reservasi</h2><div class="table-wrap"><table><thead><tr><th>Pengunjung</th><th>Jadwal</th><th>Layanan</th><th>Status</th><th>Total simulasi</th></tr></thead><tbody id="admin-bookings-body"></tbody></table></div><p class="field-hint">Total reservasi adalah nilai pesanan simulasi, bukan pendapatan yang telah dibayar.</p></section></div></section>
+    <footer class="page-footer">BeautyClinic · Prototipe pendidikan <span>Informasi awal dan penjadwalan, dengan keputusan klinis oleh tenaga medis.</span></footer>
+  </main>
+  <dialog id="confirmation-dialog"><div class="dialog-head"><div><span class="eyebrow">TINJAU SEBELUM MENYIMPAN</span><h2>Konfirmasi reservasi</h2></div><button type="button" class="icon-button close-dialog" aria-label="Tutup">×</button></div><div id="confirmation-body"></div><div class="notice small"><p>Produk tambahan bersifat opsional. Reservasi ini menggunakan data dan harga simulasi serta belum mencakup pembayaran.</p></div><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Kembali</button><button id="confirm-booking" type="button" class="button primary">Konfirmasi reservasi</button></div></dialog>
+  <dialog id="reschedule-dialog"><div class="dialog-head"><h2>Ganti jadwal konsultasi</h2><button type="button" class="icon-button close-dialog" aria-label="Tutup">×</button></div><label for="reschedule-date">Tanggal baru</label><input id="reschedule-date" type="date"><label for="reschedule-doctor">Tenaga konsultasi</label><select id="reschedule-doctor"></select><div id="reschedule-slots" class="slots modal-slots"></div><div class="dialog-actions"><button type="button" class="button secondary close-dialog">Kembali</button><button id="confirm-reschedule" class="button primary">Simpan jadwal baru</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./config.js" defer></script>
+  <script src="./browser-demo.js" defer></script>
+  <script src="./app.js" defer></script>
+</body></html>

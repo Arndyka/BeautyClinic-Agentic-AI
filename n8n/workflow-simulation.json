@@ -1,0 +1,193 @@
+{
+  "id": "beautyclinic-simulation",
+  "name": "BeautyClinic Simulation via real tools",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "beautyclinic-simulation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "beautyclinic-simulation"
+    },
+    {
+      "id": "verify-context",
+      "name": "Verify context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://clinic:8765/internal/tools",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Clinic-Bridge",
+              "value": "={{ $('Webhook').first().json.headers['x-clinic-bridge'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"verify_context\", args: {}}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "route-request",
+      "name": "Route request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const c = $json;\nconst msg = String(c.message || '').toLowerCase();\nconst isSlot = /jadwal|slot|reservasi|booking|konsultasi/.test(msg);\nconst date = (msg.match(/\\b\\d{4}-\\d{2}-\\d{2}\\b/) || [c.suggested_date])[0];\nreturn [{json:{tool:isSlot?'get_available_slots':'recommend_products',args:isSlot?{date}:{},request_id:c.request_id}}];"
+      }
+    },
+    {
+      "id": "read-selected-tool",
+      "name": "Read selected tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://clinic:8765/internal/tools",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Clinic-Bridge",
+              "value": "={{ $('Webhook').first().json.headers['x-clinic-bridge'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: $json.tool, args: $json.args}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "format-simulation-response",
+      "name": "Format simulation response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const r = $json;\nconst route = $('Route request').first().json;\nlet reply;\nif (route.tool === 'get_available_slots') {\n const slots = (r.slots || []).filter(x=>x.available).slice(0,3);\n reply = slots.length ? 'Pilihan konsultasi '+route.args.date+': '+slots.map(x=>x.time+' WIB ('+x.doctor_name+')').join('; ')+'. Pilih slot dan konfirmasi melalui panel reservasi.' : 'Tidak ada slot tersedia pada tanggal tersebut. Silakan pilih tanggal lain.';\n} else {\n const products = r.products || [];\n reply = products.length ? 'Pilihan produk opsional: '+products.map(x=>x.name+' (Rp'+Number(x.price).toLocaleString('id-ID')+')').join(', ')+'. '+r.message+' Gunakan tombol rekomendasi untuk memilih; konsultasi tetap bisa tanpa produk.' : (r.message || 'Tidak ada produk yang sesuai. Konsultasi tetap tersedia.');\n const treatment = (r.services || []).filter(x=>x.requires_consultation);\n if(treatment.length) reply += ' Topik perawatan untuk dibahas dengan tenaga medis: '+treatment.map(x=>x.name).join(', ')+'.';\n}\nreturn [{json:{reply,mode:'n8n_simulation',request_id:route.request_id}}];"
+      }
+    },
+    {
+      "id": "respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify context": {
+      "main": [
+        [
+          {
+            "node": "Route request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route request": {
+      "main": [
+        [
+          {
+            "node": "Read selected tool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read selected tool": {
+      "main": [
+        [
+          {
+            "node": "Format simulation response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format simulation response": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {}
+}
