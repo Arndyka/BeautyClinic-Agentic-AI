@@ -1,0 +1,3 @@
+.build/
+.validated/
+artifacts/*_verified.pptx

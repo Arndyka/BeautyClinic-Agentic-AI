@@ -1,0 +1,41 @@
+SLIDE 1 — BeautyClinic Agentic AI
+Anggota yang sudah tercantum: Angel Lastriani Munthe, NIM 101012580020. Nama dan NIM dua anggota lainnya akan dilengkapi. Perkenalkan ketiga anggota kelompok sebelum mulai. Proyek ini menggabungkan layanan pengunjung dan peluang monetisasi jasa implementasi AI. Klinik, tenaga layanan, produk, dan harga pada prototipe merupakan data simulasi. Judul sengaja mencantumkan rekomendasi produk karena cross-selling merupakan bagian inti proyek.
+
+SLIDE 2 — Masalah yang ingin divalidasi
+Jelaskan bahwa masalah ini adalah hipotesis awal. Kelompok perlu mewawancarai satu pengelola klinik dan beberapa calon pengunjung, bukan menganggap semua klinik memiliki persoalan yang sama. Ukur waktu respons dan pencatatan saat ini sebagai pembanding.
+
+SLIDE 3 — Satu alur untuk tiga pengguna
+Tiga peran ini membedakan kebutuhan operasional. Pengunjung memilih dan memberikan konfirmasi. Admin menjaga jadwal. Tenaga klinis menilai tindakan yang sesuai, karena aplikasi tidak melakukan diagnosis. Tidak ada pembelian otomatis.
+
+SLIDE 4 — Dari kebutuhan sampai reservasi
+Demo dimulai dengan pengunjung mengisi kebutuhan, jenis kulit menurut dirinya, anggaran produk, alergi, dan kategori produk yang sudah dimiliki. Sistem menampilkan rekomendasi, lalu pengunjung memilih slot konsultasi. Sebelum simpan, perlihatkan ringkasan dan konfirmasi eksplisit. Produk tidak dipilih otomatis. Total merupakan nilai reservasi simulasi, bukan bukti pembayaran.
+
+SLIDE 5 — Cross-selling mengikuti kebutuhan
+Cross-selling adalah penawaran produk pelengkap yang relevan, bukan memaksimalkan jumlah item. Filter aturan berjalan sebelum AI menjelaskan pilihan. Data bahan yang tidak lengkap dan kebutuhan penilaian klinis harus menghasilkan pembatasan, bukan asumsi aman. Sumber edukasi umum mengenai reaksi produk: https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products
+
+SLIDE 6 — Slot harus benar saat disimpan
+AI membantu mencari jadwal, tetapi database menentukan apakah slot masih dapat dipesan. Transaksi SQLite menyatukan pengecekan dan penulisan. Pengujian harus membuktikan konflik dan retry benar-benar tertangani. Reservasi hanya dapat diubah oleh pemilik sesi atau peran yang berwenang. Rujukan transaksi: https://sqlite.org/lang_transaction.html
+
+SLIDE 7 — Arsitektur lokal dengan n8n
+Versi 2 memisahkan demo Pages dari aplikasi lokal. GitHub Pages menyajikan HTML, CSS, dan JavaScript serta data browser per perangkat; tidak ada database booking bersama. Alur lokal memakai antarmuka web, backend Python, SQLite, serta n8n. Backend mengirim pesan ke webhook terautentikasi. n8n memanggil alat baca backend dengan token konteks. Pemesanan tetap memerlukan konfirmasi dan transaksi backend. Workflow simulasi tidak memakai LLM. Workflow AI memakai AI Agent dan OpenAI Chat Model yang credential serta modelnya harus diisi tim. Panduan: docs/deployment-guide.md. Referensi: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages dan https://docs.n8n.io/workflows/export-import/.
+
+SLIDE 8 — Tiga mode yang harus dibedakan
+Mode demo publik digunakan untuk melihat alur aplikasi dan mencoba data contoh pada browser sendiri. Mode n8n_simulation menguji webhook dan aturan dengan n8n lokal. Mode n8n_ai menggunakan agent dan model API nyata; simpan key dalam credential n8n, bukan kode atau GitHub. Impor JSON lalu hubungkan credential, tentukan model, publikasikan atau aktifkan workflow, dan cocokkan URL webhook produksi. Jalur Python langsung yang masih tersedia adalah kompatibilitas versi awal, bukan bukti n8n aktif. Panduan lengkap: docs/deployment-guide.md.
+
+SLIDE 9 — Batas rekomendasi klinis
+Kelayakan tindakan kosmetik bergantung pada penilaian profesional. Dokter mempertimbangkan kondisi kulit dan riwayat kesehatan; karena itu produk ini mendukung proses konsultasi. Dalam demo, permintaan yang membutuhkan penilaian klinis menahan penawaran produk. Referensi: https://www.aad.org/public/cosmetic/safety/ask-questions dan https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products
+
+SLIDE 10 — Verifikasi mengikuti versi program
+Verifikasi versi 2: python -m unittest test_server -v menjalankan 19 tes dalam 3,894 detik dengan hasil OK. Sebanyak 19 pemeriksaan demo browser statis dan 7 pemeriksaan antarmuka backend lokal lulus. Basis versi 1 memiliki catatan historis 14 tes dalam 2,493 detik. Runtime n8n nyata dan API model eksternal belum terverifikasi pada saat penyusunan. Laporan docs/VERIFICATION.md menjadi sumber pemeriksaan terbaru. Pisahkan tes unit, provider stub, status container, eksekusi workflow n8n, akses Pages, dan model eksternal. Dokumen ini tidak menyatakan runtime n8n atau API model eksternal sudah aktif sebelum ada bukti.
+
+SLIDE 11 — Model pendapatan yang diuji
+Jelaskan bahwa tim memperoleh pendapatan dari implementasi dan pemeliharaan. Klinik dapat menguji manfaat berupa waktu admin yang lebih singkat dan pembelian tambahan yang relevan. Pisahkan minat produk, reservasi produk, pembayaran, omzet, dan laba. Nilai reservasi produk dalam prototipe tidak dihitung sebagai penjualan aktual. Validasi kesediaan membayar melalui calon klinik.
+
+SLIDE 12 — Pembagian kerja tiga anggota
+Anggota 1 tercantum sebagai Angel Lastriani Munthe, NIM 101012580020. Lengkapi nama serta NIM dua anggota lainnya sebelum dikumpulkan. Pembagian ini tetap merupakan usulan. Semua anggota perlu memahami keseluruhan sistem dan menjelaskan bagian masing-masing dalam video tutorial. Sediakan bukti kontribusi berupa catatan perubahan dan bagian video.
+
+SLIDE 13 — Jadwal menuju pengumpulan
+Ketentuan ini berasal dari instruksi tugas yang diberikan pengguna. Judul dan anggota disubmit 25 November 2026 pukul 12.00 WIB. Batas file proyek, presentasi, dan video tutorial adalah 7 Desember 2026 pukul 12.00 WIB. Hindari menunggu hari terakhir untuk merekam video atau menguji API. Jadwal presentasi individu mengikuti undian kelas.
+
+SLIDE 14 — Paket proyek dan langkah berikutnya
+Tutup dengan membuka prototipe dan menunjukkan satu alur dari awal hingga reservasi berhasil. Pastikan file proyek tidak membawa API key atau data pribadi. Video tutorial harus menunjukkan pembuatan, konfigurasi, dan pengujian, bukan hanya promosi produk. Dokumen, kode, dan presentasi perlu konsisten mengenai fitur aktif, simulasi, serta pengembangan selanjutnya.

@@ -1,0 +1,78 @@
+NASKAH TUTORIAL BEAUTYCLINIC AGENTIC AI VERSI 2
+GitHub Pages dan n8n lokal | 27 November 2026
+
+Anggota yang telah diketahui: Angel Lastriani Munthe, NIM 101012580020.
+Anggota 2 dan anggota 3: nama serta NIM dilengkapi kelompok.
+Pembagian narasi berikut merupakan usulan, bukan klaim kontribusi yang sudah dilakukan.
+
+1. PEMBUKA DAN CAKUPAN
+Narator: jelaskan masalah reservasi, informasi produk, dan peluang cross-selling sesuai kebutuhan. Perlihatkan judul proyek. Seluruh klinik dan produk demo fiktif. Pengunjung boleh berkonsultasi tanpa membeli produk.
+Visual: sampul presentasi dan halaman aplikasi.
+Jelaskan tiga mode: demo Pages per browser, n8n_simulation tanpa LLM, dan n8n_ai dengan agent serta model API. Video ini perlu direkam ulang sesuai hasil aktual; video versi 1 belum menjelaskan integrasi n8n.
+
+2. SUSUNAN REPO DAN DATA
+Narator: backend Python mempertahankan aturan dan SQLite; antarmuka menyediakan alur pengunjung; folder n8n berisi workflow dan penyiapan; docs memuat panduan dan hasil verifikasi.
+Visual: server.py, static, n8n, compose.yaml, test_server.py, docs.
+Tunjukkan katalog fiktif, metadata harga dan stok, serta aturan produk opsional. Jangan menampilkan .env atau API key.
+
+3. JALANKAN LINGKUNGAN LOKAL
+Perlihatkan Docker sudah berjalan. Dari folder repo:
+  python n8n/setup.py
+  docker compose up -d --build
+  docker compose ps
+Jelaskan setup membuat .env hanya jika belum ada. Buka aplikasi http://127.0.0.1:8765 dan n8n http://127.0.0.1:5678.
+Nyatakan status yang benar-benar terlihat. Container aktif belum membuktikan workflow berhasil. Jika memakai npm, ikuti bagian alternatif pada deployment-guide.md: setup.py --runtime npm, import-simulation, publish-simulation, start melalui start-npm.ps1, kemudian jalankan Python pada terminal kedua. Gunakan workflow salinan .runtime/workflows untuk npm.
+
+4. IMPOR WORKFLOW SIMULASI
+Visual: menu Import from File, pilih n8n/workflow-simulation.json.
+Jelaskan node Webhook, verifikasi konteks, alat baca, penyusunan jawaban, dan respons. Simpan lalu Publish atau Activate sesuai versi n8n.
+Backend menggunakan AGENT_BACKEND=n8n, N8N_WORKFLOW_MODE=simulation, dan URL webhook produksi beautyclinic-simulation.
+Jangan menampilkan nilai N8N_BRIDGE_SECRET. Uji chat dan tampilkan trace alat pada aplikasi bersama canvas workflow. Riwayat execution tidak disimpan secara default. Beri label: workflow aturan, bukan LLM.
+
+5. VERIFIKASI KONTEKS DAN ALAT BACA
+Narator: backend meneruskan header autentikasi dan token konteks berumur pendek. Backend memverifikasi token sebelum alat dapat membaca konteks. Model tidak boleh memilih sesi pengguna lain atau mengubah profil server.
+Visual: parameter node tanpa memperlihatkan nilai rahasia; lalu alat katalog, rekomendasi, atau jadwal.
+Jelaskan bahwa alat baca membantu agent, sementara reservasi menggunakan endpoint transaksi terpisah.
+
+6. PENYARINGAN DAN CROSS-SELLING
+Isi profil fiktif: kebutuhan perawatan dasar, anggaran Rp200.000, sudah memiliki pembersih.
+Tampilkan produk kandidat dengan alasan, harga, serta stok. Jelaskan produk yang sudah dimiliki, stok habis, anggaran, atau kebutuhan penilaian klinis memengaruhi kandidat.
+Uji menolak semua produk; pengunjung tetap dapat memesan konsultasi. Nol rekomendasi adalah hasil yang sah.
+Jangan menyebut rekomendasi sebagai diagnosis atau jaminan cocok.
+
+7. RESERVASI DAN PERUBAHAN JADWAL
+Pilih slot konsultasi 30 menit, tampilkan ringkasan serta total simulasi, lalu konfirmasi.
+Jelaskan pemeriksaan harga, stok, sesi, request_id, dan slot pada transaksi SQLite.
+Perlihatkan reservasi tersimpan, jadwal ulang, dan pembatalan. Jika tujuan penuh, jadwal awal tetap aktif. Nilai reservasi bukan bukti pembayaran.
+
+8. KONFIGURASI WORKFLOW AI
+Impor n8n/workflow-ai.json. Buka node OpenAI Chat Model; pilih credential dan model yang tersedia pada akun.
+Rekam layar sebelum dan sesudah pengisian key; jangan merekam nilainya. Tunjukkan hubungan model dan tools dengan AI Agent.
+Publikasikan workflow; ubah mode ke ai dan webhook beautyclinic-ai. Buat ulang layanan clinic jika konfigurasi berubah:
+  docker compose up -d --force-recreate clinic
+Jalankan pertanyaan dan perlihatkan jejak pemanggilan alat. Jika credential belum tersedia atau request gagal, nyatakan bahwa model eksternal belum berhasil diuji. Jangan memakai simulasi sebagai bukti AI aktif.
+
+9. DEMO GITHUB PAGES
+Buka target https://arndyka.github.io/BeautyClinic-Agentic-AI/ setelah status penerbitan terverifikasi.
+Jelaskan hosting statis: tidak ada server Python, n8n, atau SQLite bersama pada Pages. Data reservasi dan panel demo hanya berlaku untuk browser perangkat itu.
+Tunjukkan mode simulasi dan bedakan dengan aplikasi lokal. Jangan menyebut URL ini sebagai sistem booking klinik produksi.
+
+10. PENGUJIAN
+Jalankan:
+  python -m unittest test_server -v
+Tampilkan hasil aktual, lalu buka docs/VERIFICATION.md. Pisahkan backend, browser, n8n, stub, dan API eksternal.
+Jumlah 14 tes dalam versi 1 adalah catatan historis. Gunakan jumlah terbaru yang benar-benar tampil untuk versi 2.
+Perlihatkan uji konflik slot, pengulangan permintaan, kepemilikan, anggaran, penolakan penawaran, serta autentikasi bridge sesuai tes yang tersedia.
+
+11. MODEL BISNIS DAN KONTRIBUSI
+Jelaskan asumsi biaya pemasangan Rp1.500.000 dan pemeliharaan Rp500.000 per klinik per bulan. Angka ini simulasi, bukan pendapatan aktual.
+Pisahkan pendapatan layanan pengembang dari penjualan produk klinik. Produk terpilih pada demo belum berarti transaksi dibayar.
+Setiap anggota menyampaikan pekerjaan yang benar-benar dikerjakannya, disertai penjelasan kode atau workflow.
+
+12. PENUTUP DAN PENGUMPULAN
+Tunjukkan kode, workflow template, panduan, presentasi, dan hasil uji tanpa rahasia atau data pribadi.
+Ketentuan tugas: tiga orang maksimum; proyek kelompok terkait menghasilkan uang dari Agentic AI. Judul dan anggota memiliki tenggat 25 November 2026 pukul 12.00 WIB. Video tutorial, presentasi, dan file proyek dikumpulkan 7 Desember 2026 pukul 12.00 WIB. Jadwal presentasi 7–22 Desember mengikuti undian.
+Nyatakan batas produk: data simulasi, belum ada pembayaran nyata, dan keputusan klinis tetap melalui tenaga medis.
+
+CATATAN PEREKAMAN
+Naskah ini bukan video yang telah direkam. Durasi dapat disesuaikan dengan ketentuan pengajar. Rekam proses konfigurasi dan pembuatan, bukan hanya hasil akhir. Hasil runtime, deploy, API model, dan jumlah tes harus mengikuti bukti terbaru.

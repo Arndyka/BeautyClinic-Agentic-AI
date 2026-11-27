@@ -231,6 +231,19 @@ class HTTPTests(unittest.TestCase):
         h['Origin'] = f'http://127.0.0.1:{self.port}'
         self.assertEqual(self.request('POST', '/api/recommend', {'concern':'kering'}, h)[0], 200)
 
+    def test_health_is_stateless_and_internal_tools_require_bridge_auth(self):
+        status,headers,_=self.request('GET','/health')
+        self.assertEqual(status,200)
+        self.assertNotIn('Set-Cookie',headers)
+        with patch.dict(os.environ,{'N8N_BRIDGE_SECRET':'test-long-internal-secret-1234567890'}):
+            owner=self.store.new_session()
+            token=self.store.create_context(owner,'Test',self.store.normalize_profile({}))
+            payload={'context_token':token,'tool':'verify_context','args':{}}
+            headers={'Content-Type':'application/json'}
+            self.assertEqual(self.request('POST','/internal/tools',payload,headers)[0],401)
+            headers['X-Clinic-Bridge']=os.environ['N8N_BRIDGE_SECRET']
+            self.assertEqual(self.request('POST','/internal/tools',payload,headers)[0],200)
+
 
 class N8NBridgeTests(unittest.TestCase):
     def setUp(self):

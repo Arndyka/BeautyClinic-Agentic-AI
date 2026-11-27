@@ -724,7 +724,7 @@ class ClinicHandler(BaseHTTPRequestHandler):
         secure='; Secure' if os.getenv('COOKIE_SECURE','false').lower()=='true' else ''
         return f'clinic_session={self.new_cookie}; Path=/; HttpOnly; SameSite=Strict{secure}'
 
-    def prepare(self, write=False, internal=False):
+    def prepare(self, write=False, internal=False, session=True):
         port=self.server.server_address[1]
         hosts={f'127.0.0.1:{port}',f'localhost:{port}'}
         hosts.update(x.strip() for x in os.getenv('APP_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -746,6 +746,9 @@ class ClinicHandler(BaseHTTPRequestHandler):
                 raise APIError(403,'Permintaan perubahan harus berasal dari halaman lokal ini.')
             if self.headers.get('Content-Type','').split(';')[0].strip()!='application/json':
                 raise APIError(415,'Gunakan Content-Type application/json.')
+        if not session:
+            self.new_cookie=None
+            return
         cookies=SimpleCookie()
         try: cookies.load(self.headers.get('Cookie',''))
         except Exception: pass
@@ -777,7 +780,7 @@ class ClinicHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
-            self.prepare()
+            self.prepare(session=urlparse(self.path).path!='/health')
             parsed=urlparse(self.path)
             path=parsed.path
             query=parse_qs(parsed.query)
