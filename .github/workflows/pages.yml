@@ -44,4 +44,3 @@ jobs:
           path: static
       - uses: actions/deploy-pages@v5
         id: deployment
-

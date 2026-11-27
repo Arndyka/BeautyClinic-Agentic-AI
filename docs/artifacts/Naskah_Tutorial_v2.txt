@@ -5,6 +5,8 @@ Anggota yang telah diketahui: Angel Lastriani Munthe, NIM 101012580020.
 Anggota 2 dan anggota 3: nama serta NIM dilengkapi kelompok.
 Pembagian narasi berikut merupakan usulan, bukan klaim kontribusi yang sudah dilakukan.
 
+Status 27 November 2026: n8n 2.49.8 berjalan melalui Docker dan tujuh pemeriksaan workflow simulasi dengan alat backend nyata lulus. Model AI eksternal belum diuji. Bukti ini tidak mengubah video tutorial teks menjadi rekaman eksekusi runtime; rekam demo aktual ketika mengikuti naskah.
+
 1. PEMBUKA DAN CAKUPAN
 Narator: jelaskan masalah reservasi, informasi produk, dan peluang cross-selling sesuai kebutuhan. Perlihatkan judul proyek. Seluruh klinik dan produk demo fiktif. Pengunjung boleh berkonsultasi tanpa membeli produk.
 Visual: sampul presentasi dan halaman aplikasi.
@@ -27,6 +29,7 @@ Nyatakan status yang benar-benar terlihat. Container aktif belum membuktikan wor
 Visual: menu Import from File, pilih n8n/workflow-simulation.json.
 Jelaskan node Webhook, verifikasi konteks, alat baca, penyusunan jawaban, dan respons. Simpan lalu Publish atau Activate sesuai versi n8n.
 Backend menggunakan AGENT_BACKEND=n8n, N8N_WORKFLOW_MODE=simulation, dan URL webhook produksi beautyclinic-simulation.
+Jika memakai CLI Docker, jalankan import:workflow dan publish:workflow sesuai deployment-guide.md, lalu docker compose restart n8n agar webhook produksi terdaftar pada runtime yang berjalan. Tunggu layanan siap sebelum menguji chat.
 Jangan menampilkan nilai N8N_BRIDGE_SECRET. Uji chat dan tampilkan trace alat pada aplikasi bersama canvas workflow. Riwayat execution tidak disimpan secara default. Beri label: workflow aturan, bukan LLM.
 
 5. VERIFIKASI KONTEKS DAN ALAT BACA
@@ -62,6 +65,7 @@ Jalankan:
   python -m unittest test_server -v
 Tampilkan hasil aktual, lalu buka docs/VERIFICATION.md. Pisahkan backend, browser, n8n, stub, dan API eksternal.
 Jumlah 14 tes dalam versi 1 adalah catatan historis. Gunakan jumlah terbaru yang benar-benar tampil untuk versi 2.
+Pada verifikasi versi 2, 19 uji backend lulus dalam 3,761 detik; 19 pemeriksaan browser statis, 7 UI backend lokal, dan 7 pemeriksaan runtime n8n lulus. Pengujian model AI eksternal tetap terpisah dan belum dijalankan.
 Perlihatkan uji konflik slot, pengulangan permintaan, kepemilikan, anggaran, penolakan penawaran, serta autentikasi bridge sesuai tes yang tersedia.
 
 11. MODEL BISNIS DAN KONTRIBUSI

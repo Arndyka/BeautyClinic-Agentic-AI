@@ -1,6 +1,12 @@
 # BeautyClinic Agentic AI
 
-Prototipe lokal tugas besar untuk kelompok tiga orang: penjadwalan konsultasi klinik kecantikan, informasi rekomendasi perawatan, manajemen slot, dan penawaran produk tambahan sesuai kebutuhan pengunjung.
+Prototipe tugas besar untuk kelompok tiga orang: penjadwalan konsultasi klinik kecantikan, informasi rekomendasi perawatan, manajemen slot, dan penawaran produk tambahan sesuai kebutuhan pengunjung.
+
+[Buka demo GitHub Pages](https://arndyka.github.io/BeautyClinic-Agentic-AI/) · [Panduan deployment](docs/deployment-guide.md) · [Hasil verifikasi](docs/VERIFICATION.md)
+
+Demo publik menyimpan data di browser masing-masing. Untuk menjalankan workflow n8n dan reservasi bersama pada satu backend, gunakan instalasi lokal di bawah. Dokumen Word, PowerPoint, dan bahan tutorial versi terbaru tersedia di [docs/artifacts](docs/artifacts).
+
+Pada 27 November 2026, **n8n 2.49.8 melalui Docker berhasil diuji dengan 7 pemeriksaan runtime**. Rekomendasi dan pencarian slot melewati workflow serta alat backend nyata. Mode aktif menggunakan aturan tanpa LLM; workflow AI sudah diimpor dan masih memerlukan credential model. Lihat [bukti runtime](docs/n8n-runtime-result.json) dan [tampilan jejak alat](docs/screenshots/n8n-local-tool-trace.png).
 
 Nama klinik **Luma Beauty Clinic Demo**, dokter, produk, harga, serta metadata persetujuan katalog seluruhnya simulasi. Data bukan katalog klinik nyata. Sistem tidak memberi diagnosis, resep, analisis foto, atau persetujuan tindakan medis. Semua pilihan tindakan dalam katalog memerlukan konsultasi. Produk tambahan boleh dilewati tanpa menghalangi reservasi.
 
@@ -17,6 +23,7 @@ python n8n/setup.py
 docker compose up -d --build
 docker compose exec n8n n8n import:workflow --input=/workflows/workflow-simulation.json
 docker compose exec n8n n8n publish:workflow --id=beautyclinic-simulation
+docker compose restart n8n
 ```
 
 Buka aplikasi pada **http://127.0.0.1:8765** dan editor n8n pada **http://localhost:5678**. Ikuti pembuatan akun lokal n8n bila diminta. Jika import/publish melalui CLI belum dapat dilakukan sebelum setup akun, selesaikan setup akun, lalu ulangi kedua perintah tersebut. Pada UI n8n, alternatifnya adalah import file JSON dan pilih **Publish**. Gunakan production webhook, bukan webhook-test. Publikasi dapat memerlukan beberapa detik; restart service n8n bila versi/konfigurasi instance tidak memuat perubahan otomatis.
@@ -26,6 +33,8 @@ Compose mematok image n8n `2.49.8`, mengekspos kedua port hanya pada loopback, s
 ### Alternatif npm lokal
 
 Jika image Docker tidak dapat diunduh, instal versi n8n yang sama dalam folder khusus, tanpa mengganti instalasi n8n lain. Gunakan versi Node.js yang didukung n8n (lihat dokumentasi instalasi n8n). Contoh Windows dengan Node.js 24:
+
+Pada Windows ARM64, gunakan Docker. Percobaan npm dengan Node ARM64 pada versi ini gagal karena dependensi `isolated-vm` tidak menyediakan binary Windows ARM64 dan host tidak memiliki compiler C++ yang dibutuhkan. Perintah npm di bawah tidak menjamin kompatibilitas semua arsitektur.
 
 ```powershell
 npm install --prefix "$env:USERPROFILE/.cache/beautyclinic-n8n" n8n@2.49.8
@@ -88,7 +97,7 @@ Isi chat dan profil yang dikirim dapat diteruskan ke provider pada mode API. Gun
 4. Pilih dokter, tanggal, dan slot konsultasi 30 menit. Jadwal demo tersedia 21 hari, Senin–Sabtu, 09.00–17.00 WIB, istirahat 12.00–13.00 WIB.
 5. Periksa nama, waktu, layanan, produk, dan total. Konfirmasi eksplisit untuk membuat reservasi.
 6. Coba pembatalan atau perubahan jadwal. Buka browser/incognito lain untuk menguji perebutan slot.
-7. Buka admin dengan kunci lokal **demo-admin** untuk melihat reservasi, nilai simulasi, dan blokir slot. Atur `ADMIN_KEY` di `.env` untuk menggantinya. Admin hanya menerima data reservasi, bukan isi chat.
+7. Buka admin memakai `ADMIN_KEY` dari `.env` lokal untuk melihat reservasi, nilai simulasi, dan blokir slot. Setup n8n membuat kunci acak pribadi; `demo-admin` hanya berlaku pada demo Python tanpa konfigurasi kunci. Admin hanya menerima data reservasi, bukan isi chat.
 
 ## Aturan bisnis yang diterapkan
 
@@ -153,6 +162,15 @@ Contoh booking (gunakan slot_id dan product_ids dari API, bukan contoh tetap):
 Jalankan `python -m unittest test_server -v` dari folder ini. Test membuat database sementara dan tidak memakai database demo. Cakupan meliputi slot serentak, retry dan payload berbeda, ownership, konfirmasi, stok saat checkout, pengembalian stok, total anggaran, kategori dimiliki, alergi, metadata produk, perubahan jadwal, pembatasan tindakan klinis, respons reaksi berat, admin key, Origin, dan loop model dengan stub lokal.
 
 Untuk penilaian proyek, rekam pula demo mode API dengan kredensial tim sendiri dan tampilkan jejak tool nyata. Pisahkan hasil mode simulasi, pengujian provider stub, dan hasil provider nyata dalam laporan.
+
+Ulangi pemeriksaan runtime n8n setelah workflow simulasi aktif. Pastikan versi dari perintah pertama sesuai argumen perintah berikutnya:
+
+```powershell
+docker compose exec -T n8n n8n --version
+python tests/n8n_smoke.py --runtime docker --n8n-version 2.49.8
+```
+
+Hasil lokal tersimpan di `.runtime/n8n-smoke-result.json`. Pengujian ini memakai profil fiktif dan tidak membuat booking atau memanggil model berbayar.
 
 ## Batas penerapan
 

@@ -348,7 +348,7 @@ Ketiga anggota tetap memahami konsep agentic, menjelaskan kontribusi masing-masi
 
 Bukti pengujian
 
-Verifikasi versi 2 mencatat 19 uji backend lulus dalam 3,894 detik, 19 pemeriksaan demo browser statis, dan 7 pemeriksaan antarmuka backend lokal lulus. Runtime n8n nyata dan API model eksternal belum terverifikasi pada saat penyusunan. Gunakan docs/VERIFICATION.md untuk pembaruan. Hasil lokal tidak membuktikan keamanan produksi atau efektivitas klinis.
+Verifikasi versi 2 mencatat 19 uji backend lulus dalam 3,761 detik, 19 pemeriksaan demo browser statis, dan 7 pemeriksaan antarmuka backend lokal lulus. Tujuh pemeriksaan n8n 2.49.8 melalui Docker lulus; workflow simulasi memanggil alat backend nyata. API model eksternal belum diuji. Gunakan docs/VERIFICATION.md untuk pembaruan. Hasil lokal tidak membuktikan keamanan produksi atau efektivitas klinis.
 
 
 
@@ -431,3 +431,10 @@ S6 GitHub Pages: https://docs.github.com/en/pages/getting-started-with-github-pa
 S7 n8n Docker Compose: https://docs.n8n.io/hosting/installation/server-setups/docker-compose/
 
 S8 n8n impor workflow: https://docs.n8n.io/workflows/export-import/
+
+Tautan referensi pada dokumen Word
+https://www.sqlite.org/lang_transaction.html
+https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products
+https://www.aad.org/public/cosmetic/safety/ask-questions
+https://cekbpom.pom.go.id/produk-kosmetika
+https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/

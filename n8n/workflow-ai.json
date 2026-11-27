@@ -42,7 +42,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"verify_context\", args: {}}) }}",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"verify_context\", args: {} }) }}",
         "options": {
           "timeout": 15000
         }
@@ -112,7 +112,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"get_catalog\", args: {}}) }}",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"get_catalog\", args: {} }) }}",
         "options": {
           "timeout": 15000
         },
@@ -142,7 +142,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"recommend_products\", args: {}}) }}",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"recommend_products\", args: {} }) }}",
         "options": {
           "timeout": 15000
         },
@@ -172,7 +172,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"get_available_slots\", args: {date: $fromAI('date','Requested consultation date YYYY-MM-DD','string')}}) }}",
+        "jsonBody": "={{ JSON.stringify({context_token: $('Webhook').first().json.body.context_token, tool: \"get_available_slots\", args: {date: $fromAI('date','Requested consultation date YYYY-MM-DD','string')} }) }}",
         "options": {
           "timeout": 15000
         },

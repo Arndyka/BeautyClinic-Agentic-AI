@@ -2,6 +2,8 @@
 
 Versi 2, 27 November 2026. Gunakan [VERIFICATION.md](VERIFICATION.md) untuk status publikasi dan hasil pemeriksaan terbaru. Dokumen ini menjelaskan cara menjalankan; adanya berkas konfigurasi tidak membuktikan layanan sudah aktif.
 
+Runtime lokal n8n **2.49.8 melalui Docker** telah diverifikasi pada 27 November 2026 pukul 20.40 WIB: tujuh pemeriksaan lulus, termasuk pemanggilan alat rekomendasi produk dan slot backend melalui workflow simulasi. Ini memverifikasi `n8n_simulation`; API model eksternal untuk `n8n_ai` belum diuji.
+
 ## Tiga mode utama
 
 | Mode | Tempat berjalan | Data reservasi | Pemakaian AI |
@@ -58,6 +60,16 @@ docker compose up -d --force-recreate clinic
 
 Workflow simulasi tidak memerlukan credential model dan tidak memakai LLM. Jangan menyebutnya AI model aktif saat presentasi. n8n mendukung [impor workflow dalam format JSON](https://docs.n8n.io/workflows/export-import/).
 
+Jika mengimpor dan memublikasikan melalui CLI Docker, jalankan urutan berikut. Pada runtime proyek yang diuji, restart n8n setelah perintah publish diperlukan agar webhook produksi terdaftar pada proses yang berjalan.
+
+```powershell
+docker compose exec n8n n8n import:workflow --input=/workflows/workflow-simulation.json
+docker compose exec n8n n8n publish:workflow --id=beautyclinic-simulation
+docker compose restart n8n
+```
+
+Tunggu layanan kembali siap, kemudian uji chat dari aplikasi lokal. Jika workflow AI dipublikasikan melalui CLI, lakukan restart yang sama setelah publish dan tetap uji credential model secara terpisah.
+
 ## Autentikasi dan alat baca
 
 Backend mengirim header `X-Clinic-Bridge` dan token konteks opak. Nilai rahasia `N8N_BRIDGE_SECRET` harus konsisten pada konfigurasi penghubung dan backend. Node verifikasi meneruskan header serta token ke `/internal/tools`; backend memverifikasi rahasia dan konteks yang ditandatangani.
@@ -89,6 +101,8 @@ docker compose up -d --force-recreate clinic
 Koneksi API eksternal baru dapat dinyatakan berhasil setelah eksekusi nyata. Tes dengan penyedia stub hanya memvalidasi mekanisme integrasi. Jika akses model gagal, tampilkan kegagalan secara jujur dan periksa credential atau model; jangan mengubah label menjadi berhasil.
 
 ## Alternatif npm jika Docker belum dapat dipakai
+
+Pada mesin Windows ARM64 yang digunakan untuk proyek ini, pemasangan npm versi tersebut belum berhasil: dependensi `isolated-vm@7.0.2` tidak menyediakan prebuild `win32-arm64`, sedangkan build dari sumber memerlukan Visual Studio C++ yang belum tersedia. Gunakan jalur Docker yang telah berhasil diverifikasi untuk lingkungan ini. Panduan npm berikut tetap tersedia sebagai alternatif pada lingkungan yang memenuhi dependensinya.
 
 Gunakan instalasi n8n khusus proyek agar instalasi lain tetap terpisah. Contoh berikut mengikuti versi yang dipatok repo; cek README terbaru bila versinya berubah.
 
@@ -148,4 +162,4 @@ docker compose stop
 
 Semua produk, harga, petugas, dan layanan contoh adalah simulasi. Kandidat perawatan merupakan bahan konsultasi; keputusan klinis tetap pada tenaga medis. Tidak ada pembayaran nyata, sinkronisasi rekam medis, WhatsApp produksi, atau booking klinik bersama melalui Pages.
 
-Dokumen dan presentasi v2 tersedia pada `docs/artifacts`. Video lama adalah penjelasan versi 1; gunakan [naskah v2](artifacts/Naskah_Tutorial_v2.txt) untuk merekam konfigurasi n8n dan hasil demo terbaru bersama tiga anggota.
+Dokumen dan presentasi v2 tersedia pada `docs/artifacts`. [Video tutorial v2](artifacts/Tutorial_n8n_v2.webm) berdurasi sekitar tiga menit dan menggunakan teks tanpa audio; tersedia pula [tutorial interaktif](artifacts/Tutorial_n8n_Interaktif.html) dan [naskah v2](artifacts/Naskah_Tutorial_v2.txt). Materi ini menjelaskan langkah penyiapan, bukan rekaman eksekusi runtime n8n yang telah berhasil. Kelompok perlu menambahkan rekaman konfigurasi, hasil demo aktual, dan penjelasan kontribusi tiga anggota. Video lama tetap merupakan penjelasan versi 1.

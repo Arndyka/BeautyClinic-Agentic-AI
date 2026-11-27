@@ -11,7 +11,8 @@ def node(name,type_,version,parameters,x,y):
 
 def http(name,tool,args='{}',x=480,y=0,is_tool=False):
     token="$ ('Webhook').first().json.body.context_token".replace('$ (','$(')
-    body='={{ JSON.stringify({context_token: '+token+', tool: '+json.dumps(tool)+', args: '+args+'}) }}'
+    # Separate nested closing braces so n8n does not interpret them as the expression delimiter.
+    body='={{ JSON.stringify({context_token: '+token+', tool: '+json.dumps(tool)+', args: '+args+' }) }}'
     p={'method':'POST','url':INTERNAL,'sendHeaders':True,
        'headerParameters':{'parameters':[{'name':'X-Clinic-Bridge','value':"={{ $('Webhook').first().json.headers['x-clinic-bridge'] }}"}]},
        'sendBody':True,'specifyBody':'json','jsonBody':body,'options':{'timeout':15000}}

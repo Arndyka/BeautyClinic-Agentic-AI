@@ -1,0 +1,62 @@
+{
+  "local_runtime_only": true,
+  "external_ai_called": false,
+  "checks": [
+    {
+      "name": "health_without_session_cookie",
+      "passed": true
+    },
+    {
+      "name": "configured_n8n_simulation",
+      "passed": true,
+      "mode": "n8n_simulation"
+    },
+    {
+      "name": "actual_n8n_product_roundtrip",
+      "passed": true,
+      "tools": [
+        "n8n_workflow",
+        "recommend_products"
+      ],
+      "seconds": 0.609,
+      "reply_excerpt": "Pilihan produk opsional: Demo Gentle Cleanser (Rp75.000), Demo Daily Moisturizer (Rp95.000), Demo Daily Sunscreen (Rp120.000). Pilihan produk tambahan bersifat opsional. Anggaran berlaku untuk total p"
+    },
+    {
+      "name": "actual_n8n_slot_roundtrip",
+      "passed": true,
+      "tools": [
+        "n8n_workflow",
+        "get_available_slots"
+      ],
+      "seconds": 0.156,
+      "reply_excerpt": "Pilihan konsultasi 2026-11-28: 09:00 WIB (dr. Ayu Demo); 09:00 WIB (dr. Bima Demo); 09:30 WIB (dr. Ayu Demo). Pilih slot dan konfirmasi melalui panel reservasi."
+    },
+    {
+      "name": "refusal_before_n8n",
+      "passed": true,
+      "tools": [
+        "respect_product_preference"
+      ]
+    },
+    {
+      "name": "refusal_persists",
+      "passed": true,
+      "tools": [
+        "respect_product_preference"
+      ]
+    },
+    {
+      "name": "clinical_gate_before_n8n",
+      "passed": true,
+      "tools": [
+        "clinical_boundary"
+      ]
+    }
+  ],
+  "runtime": "docker",
+  "n8n_version": "2.49.8",
+  "version_source": "explicit_cli_verification",
+  "timestamp_wib": "2026-11-27T20:40:32.848669+07:00",
+  "installed_n8n_version": "2.49.8",
+  "passed": true
+}
