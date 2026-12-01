@@ -593,6 +593,20 @@ class ClinicStore:
                 if saved and json.loads(saved['profile']).get('wants_products') is False:
                     profile['wants_products']=False
                 result=self.recommendation_result(profile,db)
+            total=sum(product['price'] for product in result['products'])
+            budget=profile['budget']
+            all_fit=total<=budget
+            rupiah=lambda amount: 'Rp'+format(amount,',').replace(',','.')
+            if not result['products']:
+                statement='Tidak ada kandidat produk yang direkomendasikan.'
+            elif all_fit:
+                statement=f'Total seluruh kandidat {rupiah(total)} masih dalam anggaran produk {rupiah(budget)}; semua pembelian tetap opsional.'
+            else:
+                statement=(f'Total seluruh kandidat {rupiah(total)} melebihi anggaran produk {rupiah(budget)} '
+                           f'sebesar {rupiah(total-budget)}. Jangan menyarankan membeli semuanya dalam anggaran ini.')
+            result['budget_summary']={'currency':'IDR','scope':'optional_products_only','budget':budget,
+                    'total_candidate_price':total,'all_candidates_fit':all_fit,'over_budget_by':max(total-budget,0),
+                    'statement':'Daftar produk adalah pilihan alternatif, bukan paket. '+statement+' Biaya konsultasi terpisah.'}
         else:
             result=self.list_slots(args.get('date') or (now().date()+dt.timedelta(days=1)).isoformat(),args.get('doctor_id'))
             result['slots']=[s for s in result['slots'] if s['available']][:16]

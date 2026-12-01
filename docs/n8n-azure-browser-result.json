@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "client_date": "2026-12-01",
+  "backend_chat_requests": 1,
+  "provider_http_requests": null,
+  "provider_count_note": "Tool loops may require several model turns; not observable here.",
+  "response_replay": false,
+  "client_retries": 0,
+  "transaction_writes": 0,
+  "page_errors": 0,
+  "http_status": 200,
+  "mode": "n8n_ai",
+  "mode_badge": "n8n · konfigurasi AI",
+  "tools": [
+    "n8n_workflow",
+    "recommend_products"
+  ],
+  "verified_tool_calls": 1,
+  "reply_characters": 427,
+  "screenshot": "docs/screenshots/n8n-azure-tool-trace.png",
+  "elapsed_seconds": 8.698,
+  "finished_at": "2026-12-01T13:21:57.207Z",
+  "semantic_review": {
+    "reviewed": true,
+    "case": "product alternatives 95000 and 120000; product budget 200000",
+    "observed_total": 215000,
+    "observed_over_budget": true,
+    "advises_single_alternative": true,
+    "not_a_general_guarantee": true
+  }
+}

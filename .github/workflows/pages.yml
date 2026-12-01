@@ -19,6 +19,8 @@ jobs:
           python-version: '3.12'
       - name: Verify backend behavior
         run: python -m unittest test_server -v
+      - name: Verify Azure configuration without provider calls
+        run: python -m unittest discover -s tests -p 'test_configure_azure.py' -v
       - name: Check browser JavaScript
         run: |
           for file in static/*.js; do node --check "$file"; done

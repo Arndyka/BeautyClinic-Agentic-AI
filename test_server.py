@@ -258,6 +258,36 @@ class N8NBridgeTests(unittest.TestCase):
         self.env.stop()
         self.tmp.cleanup()
 
+    def test_tool_budget_summary_distinguishes_alternatives_from_affordable_bundle(self):
+        for budget, all_fit in ((200000, False), (215000, True)):
+            with self.subTest(budget=budget):
+                profile=self.store.normalize_profile({'concern':'kering','skin_type':'dry',
+                        'budget':budget,'owned_categories':['cleanser']})
+                normal=self.store.recommend(self.owner,profile)
+                self.assertNotIn('budget_summary',normal)
+                with self.store.connect() as db:
+                    before=tuple(db.execute('SELECT profile,eligible FROM sessions WHERE id=?',(self.owner,)).fetchone())
+                bookings_before=self.store.bookings(self.owner)
+                token=self.store.create_context(self.owner,'Rekomendasi produk',profile)
+                result=self.store.internal_tool({'context_token':token,'tool':'recommend_products','args':{}})
+                self.assertEqual(sorted(p['price'] for p in result['products']),[95000,120000])
+                summary=result['budget_summary']
+                self.assertEqual(summary['budget'],budget)
+                self.assertEqual(summary['total_candidate_price'],215000)
+                self.assertEqual(summary['all_candidates_fit'],all_fit)
+                self.assertEqual(summary['over_budget_by'],max(215000-budget,0))
+                self.assertEqual(summary['scope'],'optional_products_only')
+                self.assertIn('alternatif',summary['statement'])
+                if not all_fit:
+                    self.assertIn('Rp215.000',summary['statement'])
+                    self.assertIn('Rp200.000',summary['statement'])
+                    self.assertIn('melebihi',summary['statement'])
+                with self.store.connect() as db:
+                    after=tuple(db.execute('SELECT profile,eligible FROM sessions WHERE id=?',(self.owner,)).fetchone())
+                self.assertEqual(after,before)
+                self.assertEqual(self.store.bookings(self.owner),bookings_before)
+                self.assertEqual(self.store.resolve_context(token)['profile'],profile)
+
     def test_context_token_is_opaque_and_rejects_tamper_identity_and_expiry(self):
         token=self.store.create_context(self.owner,'Kulit kering',self.store.normalize_profile({'concern':'kering'}))
         self.assertNotIn(self.owner,token)

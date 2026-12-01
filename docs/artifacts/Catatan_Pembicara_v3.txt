@@ -1,0 +1,41 @@
+SLIDE 1 — BeautyClinic Agentic AI
+Anggota yang sudah tercantum: Angel Lastriani Munthe, NIM 101012580020. Nama dan NIM dua anggota lainnya akan dilengkapi. Perkenalkan ketiga anggota kelompok sebelum mulai. Proyek ini menggabungkan layanan pengunjung dan peluang monetisasi jasa implementasi AI. Klinik, tenaga layanan, produk, dan harga pada prototipe merupakan data simulasi. Judul sengaja mencantumkan rekomendasi produk karena cross-selling merupakan bagian inti proyek.
+
+SLIDE 2 — Masalah yang ingin divalidasi
+Jelaskan bahwa masalah ini adalah hipotesis awal. Kelompok perlu mewawancarai satu pengelola klinik dan beberapa calon pengunjung, bukan menganggap semua klinik memiliki persoalan yang sama. Ukur waktu respons dan pencatatan saat ini sebagai pembanding.
+
+SLIDE 3 — Satu alur untuk tiga pengguna
+Tiga peran ini membedakan kebutuhan operasional. Pengunjung memilih dan memberikan konfirmasi. Admin menjaga jadwal. Tenaga klinis menilai tindakan yang sesuai, karena aplikasi tidak melakukan diagnosis. Tidak ada pembelian otomatis.
+
+SLIDE 4 — Dari kebutuhan sampai reservasi
+Demo dimulai dengan pengunjung mengisi kebutuhan, jenis kulit menurut dirinya, anggaran produk, alergi, dan kategori produk yang sudah dimiliki. Sistem menampilkan rekomendasi, lalu pengunjung memilih slot konsultasi. Sebelum simpan, perlihatkan ringkasan dan konfirmasi eksplisit. Produk tidak dipilih otomatis. Total merupakan nilai reservasi simulasi, bukan bukti pembayaran.
+
+SLIDE 5 — Cross-selling sesuai anggaran
+Alat recommend_products mengembalikan budget_summary yang dihitung backend, termasuk budget, total_candidate_price, all_candidates_fit, dan over_budget_by. Agent memakai angka itu agar kandidat tidak keliru disebut paket yang muat dalam anggaran. Contoh dua kandidat Rp95.000 dan Rp120.000 totalnya Rp215.000, melebihi anggaran Rp200.000 sebesar Rp15.000. Pemeriksaan UI nyata setelah perbaikan menyarankan satu pilihan. Ini membuktikan skenario yang diuji, bukan semua kemungkinan jawaban. Tetap tampilkan maksimal tiga kandidat, hormati penolakan, dan tahan rekomendasi ketika ada batas klinis. Bukti: docs/azure-verification.md. Edukasi produk: https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products.
+
+SLIDE 6 — Slot harus benar saat disimpan
+AI membantu mencari jadwal, tetapi database menentukan apakah slot masih dapat dipesan. Transaksi SQLite menyatukan pengecekan dan penulisan. Pengujian harus membuktikan konflik dan retry benar-benar tertangani. Reservasi hanya dapat diubah oleh pemilik sesi atau peran yang berwenang. Rujukan transaksi: https://sqlite.org/lang_transaction.html
+
+SLIDE 7 — Arsitektur lokal dengan Azure
+Versi 3 memakai n8n 2.49.8 Docker, Microsoft Foundry Chat Model 1.1, dan AI Agent 3.1. Agent 2.2 sebelumnya menolak Responses, sehingga node diperbarui tanpa mengganti runtime. ZIP sumber n8n 3.5.0 hanya referensi. Alur lokal: web, Python, webhook n8n terautentikasi, Azure Responses, dan alat baca backend dengan token konteks. Agent memiliki tiga alat baca serta maksimum empat iterasi. Transaksi reservasi tetap memerlukan konfirmasi dan validasi Python/SQLite. GitHub Pages memakai data per browser dan tidak memanggil Azure. Konfigurasi: docs/azure-setup.md. Rujukan native model: https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmchatazureopenai dan Responses: https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses.
+
+SLIDE 8 — Tiga mode aplikasi
+Pages dapat dibagikan sebagai demo alur, tetapi bukan booking bersama atau AI Azure. Simulasi n8n memakai aturan tanpa model. n8n_ai telah diuji nyata pada 1 Desember 2026: dua percakapan memanggil model dan tools, sedangkan tiga gate lokal tidak memanggil model. Pada clone baru, buat akun pemilik n8n lalu isi konfigurasi Azure lokal. Jalankan python n8n/configure_azure.py untuk validasi dan tambahkan --apply untuk impor credential, workflow, publish, restart, dan aktivasi backend. Jangan menampilkan .env, key, endpoint resource pribadi, atau login dalam presentasi. Template publik tidak memiliki ID credential atau key. Panduan: docs/azure-setup.md.
+
+SLIDE 9 — Batas rekomendasi klinis
+Kelayakan tindakan kosmetik bergantung pada penilaian profesional. Dokter mempertimbangkan kondisi kulit dan riwayat kesehatan; karena itu produk ini mendukung proses konsultasi. Dalam demo, permintaan yang membutuhkan penilaian klinis menahan penawaran produk. Referensi: https://www.aad.org/public/cosmetic/safety/ask-questions dan https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products
+
+SLIDE 10 — Hasil pengujian 1 Desember 2026
+Bukti akhir docs/azure-verification.md dan docs/n8n-ai-runtime-result.json: 20 tes backend lulus dalam 4,893 detik, tujuh helper offline dalam 0,247 detik, serta tujuh pemeriksaan AI nyata selesai 1 Desember 2026 pukul 20.21.41 WIB. Produk memanggil recommend_products, slot memanggil get_available_slots. Tiga gate penolakan dan klinis berhenti sebelum model. Pengujian UI terpisah 8,698 detik memperlihatkan total Rp215.000 melebihi Rp200.000 dan menyarankan satu pilihan. Tidak ada transaksi reservasi dibuat oleh smoke AI. Jumlah request dan biaya provider keseluruhan tidak diukur. Hasil ini membuktikan skenario integrasi lokal, bukan validasi klinis, kapasitas produksi, atau ketepatan setiap jawaban. Perintah: python -m unittest test_server -v; python -m unittest discover -s tests -p test_configure_azure.py -v; python tests/n8n_ai_smoke.py --live --n8n-version 2.49.8.
+
+SLIDE 11 — Model pendapatan yang diuji
+Jelaskan bahwa tim memperoleh pendapatan dari implementasi dan pemeliharaan. Klinik dapat menguji manfaat berupa waktu admin yang lebih singkat dan pembelian tambahan yang relevan. Pisahkan minat produk, reservasi produk, pembayaran, omzet, dan laba. Nilai reservasi produk dalam prototipe tidak dihitung sebagai penjualan aktual. Validasi kesediaan membayar melalui calon klinik.
+
+SLIDE 12 — Pembagian kerja tiga anggota
+Anggota 1 tercantum sebagai Angel Lastriani Munthe, NIM 101012580020. Lengkapi nama serta NIM dua anggota lainnya sebelum dikumpulkan. Pembagian ini tetap merupakan usulan. Semua anggota perlu memahami keseluruhan sistem dan menjelaskan bagian masing-masing dalam video tutorial. Sediakan bukti kontribusi berupa catatan perubahan dan bagian video.
+
+SLIDE 13 — Jadwal menuju pengumpulan
+Ketentuan ini berasal dari instruksi tugas yang diberikan pengguna. Judul dan anggota disubmit 25 November 2026 pukul 12.00 WIB. Batas file proyek, presentasi, dan video tutorial adalah 7 Desember 2026 pukul 12.00 WIB. Hindari menunggu hari terakhir untuk merekam video atau menguji API. Jadwal presentasi individu mengikuti undian kelas.
+
+SLIDE 14 — Paket proyek dan persiapan presentasi
+Tutup dengan demo satu alur dan jelaskan pilihan produk bersifat opsional. Word, TXT, presentasi, catatan pembicara, serta naskah v3 mengikuti kondisi 1 Desember 2026. Tutorial_Azure_n8n_v3.webm berupa panduan berteks tanpa audio, bukan rekaman eksekusi. Tutorial interaktif juga tersedia. Kelompok perlu menambahkan rekaman pembuatan, konfigurasi, hasil demo, dan kontribusi masing-masing tanpa key atau login. Pengumpulan video, presentasi dan file proyek tetap 7 Desember 2026 pukul 12.00 WIB; jadwal presentasi 7–22 Desember sesuai undian. Github Pages tetap browser demo terpisah dari Azure lokal.

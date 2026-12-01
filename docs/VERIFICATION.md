@@ -1,5 +1,11 @@
 # Verifikasi BeautyClinic versi GitHub dan n8n
 
+**Status terbaru — 1 Desember 2026:** Azure Responses sudah aktif melalui n8n lokal. Hasil akhir: 20 tes backend, 7 tes konfigurasi, 7 pemeriksaan AI nyata, dan satu percakapan UI nyata lulus. Lihat [laporan Azure terbaru](azure-verification.md), [JSON runtime AI](n8n-ai-runtime-result.json), dan [panduan Azure](azure-setup.md).
+
+## Riwayat verifikasi 27 November 2026
+
+Bagian berikut merupakan catatan versi sebelumnya, ketika model eksternal belum diaktifkan. Status tersebut tidak menggantikan laporan Azure tanggal 1 Desember di atas.
+
 Tanggal: 27 November 2026 (WIB). Hasil berikut berasal dari pemeriksaan yang dijalankan; model AI eksternal masih menunggu credential tim.
 
 | Pemeriksaan | Hasil |
@@ -21,7 +27,7 @@ Demo publik: [BeautyClinic di GitHub Pages](https://arndyka.github.io/BeautyClin
 
 Hasil runtime: [JSON tujuh pemeriksaan](n8n-runtime-result.json) dan [tampilan jejak alat pada aplikasi lokal](screenshots/n8n-local-tool-trace.png). Kedua container berjalan, backend berstatus healthy, dan endpoint health n8n mengembalikan status `ok`.
 
-## Cakupan pengujian
+### Cakupan pengujian sebelumnya
 
 Backend mencakup konflik slot serentak, pengulangan request, harga dan stok, anggaran gabungan produk, pembatalan, perubahan jadwal atomik, kepemilikan sesi, autentikasi admin, Origin, healthcheck tanpa sesi, pembatasan klinis, penolakan produk, serta konteks alat n8n yang berumur pendek. Token palsu, perubahan identitas, alat mutasi, URL keluar yang tidak diizinkan, dan kegagalan webhook ditolak.
 
@@ -29,7 +35,7 @@ Pengujian browser mencakup pilihan produk opsional, kategori yang telah dimiliki
 
 Uji n8n nyata mencakup health tanpa cookie sesi, mode, rekomendasi produk, pencarian slot, penolakan produk sebelum dispatch, penolakan berkelanjutan, dan batas klinis sebelum dispatch. Roundtrip produk tercatat 0,609 detik dan slot 0,156 detik pada satu pengujian lokal; angka ini bukan benchmark kapasitas. Workflow menggunakan aturan, bukan LLM. Pembuatan booking tetap ditangani backend dengan konfirmasi.
 
-## Menjalankan ulang
+### Menjalankan ulang pengujian simulasi
 
 ```text
 python -m unittest test_server -v
@@ -42,7 +48,7 @@ python tests/n8n_smoke.py --runtime docker --n8n-version 2.49.8
 
 Harness browser tersedia di `tests/browser_demo.cjs` dan `tests/local_frontend.cjs`. Instal Playwright pada lingkungan pengujian terpisah dan arahkan `PLAYWRIGHT_MODULE` serta `CHROMIUM_PATH` bila diperlukan. Runtime aplikasi tidak membutuhkan paket tersebut.
 
-## Batas hasil
+### Batas hasil pada 27 November
 
 GitHub Pages menyimpan data simulasi pada browser/perangkat. Hal ini bukan reservasi bersama antarperangkat dan bukan n8n yang berjalan di GitHub. Data klinik, produk, formula, biaya, serta transaksi tetap fiktif. Tidak ada pembayaran, pengingat, atau hasil klinis nyata.
 

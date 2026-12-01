@@ -1,0 +1,81 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial BeautyClinic v3 — Azure dan n8n lokal</title><style>
+*{box-sizing:border-box}body{margin:0;background:#103b35;color:#183e37;font-family:"Segoe UI",Arial,sans-serif}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #bd765d;outline-offset:4px}.frame{width:min(1280px,100vw);min-height:720px;margin:0 auto;padding:38px 54px 22px;display:flex;flex-direction:column}.top{display:flex;justify-content:space-between;color:#c7dcd4;align-items:center;font-size:14px;letter-spacing:.13em}.brand{font-family:Georgia,serif;color:white;font-size:27px;letter-spacing:0}.sheet{background:#f9fcf8;border-radius:18px;padding:35px 42px;margin-top:26px;height:511px;position:relative;display:flex;flex-direction:column;box-shadow:0 18px 48px #09282030}.kicker{font-size:12px;font-weight:700;letter-spacing:.18em;color:#a9624b;margin-bottom:12px}h1{font-family:Georgia,serif;font-size:36px;font-weight:400;letter-spacing:-.02em;margin:0 0 17px;line-height:1.13}p{font-size:20px;line-height:1.48;margin:0 0 12px}.intro{color:#5e7368;font-size:19px;max-width:1030px}.body{display:grid;grid-template-columns:1fr;gap:13px;margin-top:3px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:26px}.block{border-left:3px solid #b4cbba;padding-left:18px}.block h2{font-size:21px;margin:0 0 9px}.block p{font-size:18px;color:#546d5d}.steps{margin:0;padding-left:24px;font-size:20px;line-height:1.6}.steps li{padding-left:7px;margin:1px 0}pre{margin:0;background:#193e35;color:#f3f8ef;padding:18px 21px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:18px;line-height:1.55}code{font-family:Consolas,monospace;font-size:.92em}.small{font-size:16px;line-height:1.5;color:#5e7368}.bottom-note{margin-top:auto;border-top:1px solid #d8e3d7;padding-top:12px;color:#5e7368;font-size:15px;line-height:1.4}.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.pill{padding:8px 13px;border:1px solid #cbdccd;border-radius:20px;color:#526c59;font-size:15px}.mode-table{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}.mode{padding:20px;border:1px solid #d9e4d7;border-radius:9px}.mode h2{font-size:23px;margin:0 0 12px}.mode p{font-size:18px;line-height:1.5}.metric{font-family:Georgia,serif;font-size:50px;display:block;color:#245540;margin:2px 0}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px}.metric-block{border:1px solid #cedecc;border-radius:9px;padding:15px 20px}.metric-block p{font-size:17px}.footer{color:#bcd2c7;display:flex;justify-content:space-between;align-items:center;margin-top:19px;font-size:12px;gap:20px}.controls{display:flex;gap:8px;align-items:center}.controls button{border:1px solid #6e9384;border-radius:6px;background:transparent;color:#fff;padding:7px 12px;font-size:12px}.counter{min-width:55px;text-align:center}.progress{height:3px;background:#567c6c;border-radius:3px;margin-top:13px;overflow:hidden}.progress>div{height:100%;background:#dfb49b}.link{color:#d6e3d9;text-underline-offset:3px}.capture .controls button{visibility:hidden}@media(max-width:800px){.frame{padding:25px 18px;min-height:100vh}.sheet{height:auto;min-height:650px;padding:27px 24px}.columns,.mode-table,.metrics{grid-template-columns:1fr}.top{font-size:10px}.brand{font-size:22px}h1{font-size:30px}p,.steps{font-size:18px}.bottom-note{margin-top:22px}.footer{flex-wrap:wrap}.mode{padding:15px}pre{font-size:15px}.metric{font-size:38px}.sheet{overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.metrics{grid-template-columns:repeat(3,1fr)}.equation{font-size:32px;color:#294e3e;background:#edf3e9;padding:18px 22px;border-radius:10px}.warning{color:#95543d}.mono{font-family:Consolas,monospace}.proof-link{color:#215d4b;text-underline-offset:3px}@media(max-width:800px){.metrics{grid-template-columns:1fr}.equation{font-size:25px}}</style></head><body><main class="frame"><header class="top"><span class="brand">BeautyClinic</span><span>TUTORIAL V3 · AZURE & N8N LOKAL</span></header><section class="sheet" aria-live="polite"><div class="kicker" id="kicker"></div><h1 id="title"></h1><div id="content" class="body"></div><div id="note" class="bottom-note"></div></section><footer class="footer"><span>Panduan berteks · tanpa audio · 1 Desember 2026</span><div class="controls"><button id="prev">Sebelumnya</button><span class="counter" id="count"></span><button id="next">Berikutnya</button></div><a class="link" href="../azure-setup.md">Panduan lengkap</a></footer><div class="progress" aria-hidden="true"><div id="progress"></div></div></main><script>
+const scenes=[
+  {
+    "k": "01 · TUJUAN DAN CAKUPAN",
+    "t": "Klinik fiktif, agen yang terhubung ke Azure",
+    "html": "\n <p class=\"intro\">Proyek tiga anggota: konsultasi, rekomendasi perawatan dan produk opsional, serta manajemen slot berbasis Agentic AI.</p>\n <div class=\"columns\"><div class=\"block\"><h2>Yang sudah teruji</h2><p>Backend lokal → n8n → model Azure → alat baca → jawaban. Bukti aktual dicatat pada 1 Desember 2026.</p></div><div class=\"block\"><h2>Batas demo</h2><p>Katalog, harga, profil, dan transaksi tetap fiktif. Tidak ada diagnosis, pembayaran, atau reservasi klinik nyata.</p></div></div>\n <div class=\"pills\"><span class=\"pill\">Produk tidak wajib</span><span class=\"pill\">Konfirmasi sebelum transaksi</span><span class=\"pill\">Keputusan klinis oleh tenaga medis</span></div>",
+    "note": "Video panduan berteks, tanpa audio; bukan rekaman eksekusi. Versi v2 dipertahankan sebagai materi historis."
+  },
+  {
+    "k": "02 · BEDAKAN TIGA MODE",
+    "t": "Azure aktif pada aplikasi lokal",
+    "html": "\n <div class=\"mode-table\"><div class=\"mode\"><h2>GitHub Pages</h2><p>Demo dalam browser.<br>Data per perangkat.<br><strong>Tanpa Azure atau n8n aktif.</strong></p></div><div class=\"mode\"><h2>n8n_simulation</h2><p>Python + n8n lokal.<br>Reservasi di SQLite.<br><strong>Workflow aturan tanpa LLM.</strong></p></div><div class=\"mode\"><h2>n8n_ai</h2><p>Python + n8n + Azure.<br>Model memilih alat baca.<br><strong>Alur nyata telah diuji.</strong></p></div></div>",
+    "note": "Dua perangkat pada Pages tidak berbagi reservasi, jadwal, atau stok. Label konfigurasi saja belum membuktikan model berhasil."
+  },
+  {
+    "k": "03 · SIAPKAN SUMBER PROYEK",
+    "t": "Gunakan runtime Docker yang sudah kompatibel",
+    "html": "\n <pre>git clone https://github.com/Arndyka/BeautyClinic-Agentic-AI.git\ncd BeautyClinic-Agentic-AI</pre>\n <div class=\"columns\"><div class=\"block\"><h2>Runtime: n8n 2.49.8</h2><p>Prasyarat: Git, Python 3.10+, Docker Compose, dan browser. Windows ARM pengujian memakai Docker.</p></div><div class=\"block\"><h2>ZIP source: n8n 3.5.0</h2><p>ZIP master dipakai sebagai referensi source. Tidak dibangun dan tidak mengganti runtime proyek.</p></div></div>",
+    "note": "static/ berisi antarmuka; server.py menjaga aturan dan transaksi; n8n/ berisi workflow; docs/ menyimpan panduan dan bukti."
+  },
+  {
+    "k": "04 · JALANKAN LAYANAN LOKAL",
+    "t": "Siapkan backend dan akun pemilik n8n",
+    "html": "\n <pre>python n8n/setup.py\ndocker compose up -d --build\ndocker compose ps</pre>\n <p><strong>Aplikasi:</strong> http://127.0.0.1:8765<br><strong>Editor n8n:</strong> http://127.0.0.1:5678</p>\n <p class=\"small\">Pada instalasi baru, buka editor dan buat akun pemilik lokal sebelum impor credential. Akun komputer demo sudah disiapkan.</p>",
+    "note": "Setup mempertahankan .env yang sudah ada. Gunakan port yang tersedia; jangan tampilkan password akun, isi .env, atau credential saat merekam."
+  },
+  {
+    "k": "05 · KONFIGURASI AZURE PRIVAT",
+    "t": "Isi tiga variabel pada .env lokal",
+    "html": "\n <pre>AZURE_OPENAI_ENDPOINT=&lt;ENDPOINT_AZURE_ANDA&gt;\nAZURE_OPENAI_DEPLOYMENT=&lt;NAMA_DEPLOYMENT_ANDA&gt;\nAZURE_OPENAI_API_KEY=&lt;KEY_AZURE_ANDA&gt;</pre>\n <p class=\"intro\">Isi melalui editor, memakai resource dan deployment yang benar-benar tersedia pada akun tim. Nilai di atas hanya placeholder.</p>\n <div class=\"pills\"><span class=\"pill\">Jangan commit .env</span><span class=\"pill\">Jangan isi key pada workflow publik</span><span class=\"pill\">Pertahankan kunci enkripsi n8n</span></div>",
+    "note": "Key hanya berada pada konfigurasi lokal dan credential n8n terenkripsi. Template publik tidak memuat endpoint pribadi, key, atau ID credential."
+  },
+  {
+    "k": "06 · TERAPKAN WORKFLOW AI",
+    "t": "Validasi dahulu, kemudian impor dan aktifkan",
+    "html": "\n <pre>python n8n/configure_azure.py\npython n8n/configure_azure.py --apply</pre>\n <div class=\"columns\"><div class=\"block\"><h2>Tanpa --apply</h2><p>Validasi konfigurasi dan siapkan salinan workflow privat tanpa key. Tidak memanggil Docker atau model.</p></div><div class=\"block\"><h2>Dengan --apply</h2><p>Impor credential dan workflow, publish, restart n8n, lalu aktifkan mode AI dan buat ulang layanan clinic.</p></div></div>",
+    "note": "Helper tidak memanggil model. Publikasi lewat CLI memerlukan restart n8n; helper melakukannya. Periksa hasil helper sebelum mengirim chat."
+  },
+  {
+    "k": "07 · MODEL NATIVE DAN ALAT BACA",
+    "t": "Foundry 1.1 + AI Agent 3.1",
+    "html": "\n <p class=\"intro\">n8n 2.49.8 menjalankan Microsoft Foundry Chat Model 1.1 melalui Azure Responses. AI Agent 3.1 mendukung model Responses; Agent 2.2 tidak kompatibel.</p>\n <div class=\"columns\"><div class=\"block\"><h2>Tiga alat yang tersedia</h2><p class=\"mono\">get_catalog<br>recommend_products<br>get_available_slots</p></div><div class=\"block\"><h2>Batas model</h2><p>Maksimum 4 iterasi; 1.200 output token per respons; tanpa retry model otomatis. Tidak memiliki alat mutasi reservasi.</p></div></div>",
+    "note": "Backend memverifikasi konteks dan sesi. store:false mengatur penyimpanan objek respons API; bukan jaminan seluruh layanan tidak memiliki retensi."
+  },
+  {
+    "k": "08 · CROSS SELLING SESUAI ANGGARAN",
+    "t": "Kandidat adalah alternatif, bukan paket otomatis",
+    "html": "\n <p>Profil uji: kulit kering, anggaran produk <strong>Rp200.000</strong>, sudah memiliki cleanser.</p>\n <div class=\"equation\">Rp95.000 + Rp120.000 = <strong>Rp215.000</strong><br><span class=\"warning\">Melebihi anggaran Rp15.000 → pilih satu.</span></div>\n <p class=\"small\">Backend menghitung <code>budget_summary</code>. Uji ulang jawaban Azure pada UI menyatakan total melampaui anggaran dan menyarankan satu pilihan.</p>",
+    "note": "Anggaran produk terpisah dari biaya konsultasi. Tidak ada produk terpilih otomatis; hasil tanpa rekomendasi tetap sah. Harga katalog adalah simulasi."
+  },
+  {
+    "k": "09 · BATAS KLINIS DAN TRANSAKSI",
+    "t": "Tawaran boleh ditolak; transaksi perlu konfirmasi",
+    "html": "\n <div class=\"columns\"><div class=\"block\"><h2>Gate lokal sebelum model</h2><p>“Tidak mau produk” menyimpan penolakan untuk sesi. Penolakan berlanjut dan contoh reaksi berat ditangani backend sebelum n8n/model.</p></div><div class=\"block\"><h2>Alur reservasi</h2><p>Pilih dokter dan slot → periksa biaya layanan serta produk opsional → konfirmasi. Jadwal ulang dan pembatalan melalui aplikasi.</p></div></div>\n <p class=\"intro\">Server memeriksa harga, stok, sesi, dan konflik slot. Model tidak dapat membuat reservasi sendiri.</p>",
+    "note": "Rekomendasi perawatan adalah bahan konsultasi. Keputusan klinis oleh tenaga medis; demonstrasi bukan validasi medis atau layanan darurat."
+  },
+  {
+    "k": "10 · UJI LIVE SECARA SENGAJA",
+    "t": "Mulai dari tes offline, lalu smoke AI",
+    "html": "\n <pre>python -m unittest test_server -v\npython -m unittest discover -s tests -p \"test_configure_azure.py\" -v\ndocker compose exec -T n8n n8n --version\npython tests/n8n_ai_smoke.py --live --n8n-version 2.49.8</pre>\n <p class=\"small\"><strong>--live dapat menimbulkan biaya Azure.</strong> Tanpa flag ini, smoke berhenti sebelum request. Gunakan versi yang telah diperiksa melalui CLI.</p>",
+    "note": "Smoke memakai dua chat yang dapat memanggil model dan tiga chat gate lokal. Dua chat bukan berarti tepat dua HTTP request provider; tool loop dapat memerlukan beberapa putaran."
+  },
+  {
+    "k": "11 · BUKTI AKTUAL 1 DESEMBER 2026",
+    "t": "20 tes backend, 7 helper, 7 pemeriksaan AI lulus",
+    "html": "\n <div class=\"metrics\"><div class=\"metric-block\"><span class=\"metric\">20</span><p>Tes backend lulus</p></div><div class=\"metric-block\"><span class=\"metric\">7</span><p>Tes konfigurasi offline lulus</p></div><div class=\"metric-block\"><span class=\"metric\">7/7</span><p>Smoke Azure–n8n lulus</p></div></div>\n <p class=\"small\">Produk: <code>recommend_products</code> · 9,235 detik.<br>Jadwal: <code>get_available_slots</code> · 6,219 detik.<br>Browser: satu chat nyata, HTTP 200, tanpa replay atau error JavaScript; 8,698 detik.</p>\n <p class=\"small\"><a class=\"proof-link\" href=\"../azure-verification.md\">Bukti lengkap</a> · <a class=\"proof-link\" href=\"../screenshots/n8n-azure-tool-trace.png\">Jawaban dan jejak alat</a> · <a class=\"proof-link\" href=\"../screenshots/n8n-azure-workflow.png\">Canvas workflow</a></p>",
+    "note": "Pengukuran lokal untuk skenario tercatat, bukan benchmark atau jaminan semua jawaban. Jumlah request dan biaya provider tidak diukur. Tidak ada booking/pembayaran dibuat oleh smoke AI."
+  },
+  {
+    "k": "12 · MONETISASI DAN PENGUMPULAN",
+    "t": "Tunjukkan manfaat dan kontribusi tiga anggota",
+    "html": "\n <div class=\"columns\"><div class=\"block\"><h2>Hipotesis model bisnis</h2><p>Pemasangan Rp1.500.000 per klinik.<br>Pemeliharaan Rp500.000 per bulan.<br>Angka asumsi, bukan pendapatan nyata.</p></div><div class=\"block\"><h2>Paket tugas besar</h2><p>Video tutorial, presentasi, file proyek.<br><strong>7 Desember 2026 · 12.00 WIB.</strong><br>Presentasi 7–22 Desember sesuai undian.</p></div></div>\n <p class=\"small\">Pembagian kerja: backend dan n8n; antarmuka serta pengujian; bisnis, dokumentasi, dan presentasi. Sesuaikan dengan kontribusi anggota sebenarnya.</p>\n <p class=\"small\">Tambahkan demonstrasi konfigurasi aktual dan narasi kelompok bila diperlukan.</p>",
+    "note": "Ketentuan judul dan anggota: 25 November 2026 pukul 12.00 WIB. Tutorial ini melengkapi artefak proyek; v2 tetap tersimpan sebagai catatan 27 November."
+  }
+];
+let current=0;
+function showScene(i){current=Math.max(0,Math.min(scenes.length-1,i));const s=scenes[current];document.getElementById('kicker').textContent=s.k;document.getElementById('title').textContent=s.t;document.getElementById('content').innerHTML=s.html;document.getElementById('note').textContent=s.note;document.getElementById('count').textContent=(current+1)+' / '+scenes.length;document.getElementById('progress').style.width=((current+1)/scenes.length*100)+'%';document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===scenes.length-1;}
+document.getElementById('prev').addEventListener('click',()=>showScene(current-1));document.getElementById('next').addEventListener('click',()=>showScene(current+1));document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();showScene(current+1);}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showScene(current-1);}});showScene(0);
+</script></body></html>

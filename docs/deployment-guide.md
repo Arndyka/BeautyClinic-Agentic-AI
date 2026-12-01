@@ -2,7 +2,9 @@
 
 Versi 2, 27 November 2026. Gunakan [VERIFICATION.md](VERIFICATION.md) untuk status publikasi dan hasil pemeriksaan terbaru. Dokumen ini menjelaskan cara menjalankan; adanya berkas konfigurasi tidak membuktikan layanan sudah aktif.
 
-Runtime lokal n8n **2.49.8 melalui Docker** telah diverifikasi pada 27 November 2026 pukul 20.40 WIB: tujuh pemeriksaan lulus, termasuk pemanggilan alat rekomendasi produk dan slot backend melalui workflow simulasi. Ini memverifikasi `n8n_simulation`; API model eksternal untuk `n8n_ai` belum diuji.
+**Pembaruan 1 Desember 2026 pukul 20.21 WIB:** integrasi Azure Responses melalui n8n lokal telah lulus tujuh pemeriksaan setelah perbaikan penjelasan anggaran, termasuk dua percakapan yang memanggil model dan alat backend. Gunakan [panduan Azure](azure-setup.md) untuk konfigurasi model saat ini dan [bukti runtime AI](n8n-ai-runtime-result.json) untuk hasilnya. GitHub Pages tetap demo browser. Materi v3 mengikuti hasil Azure terbaru; Word, PPT, dan video v2 tetap menjadi arsip kondisi 27 November 2026.
+
+Runtime lokal n8n **2.49.8 melalui Docker** telah diverifikasi pada 27 November 2026 pukul 20.40 WIB: tujuh pemeriksaan lulus, termasuk pemanggilan alat rekomendasi produk dan slot backend melalui workflow simulasi. Bukti historis ini memverifikasi `n8n_simulation`; pada tanggal tersebut API model eksternal untuk `n8n_ai` belum diuji.
 
 ## Tiga mode utama
 
@@ -80,25 +82,30 @@ Pembuatan, pembatalan, dan pemindahan reservasi tetap ditangani endpoint backend
 
 ## Aktifkan workflow AI
 
-1. Impor `n8n/workflow-ai.json` sebagai workflow terpisah.
-2. Buka node **OpenAI Chat Model**. Buat atau pilih credential OpenAI milik tim di n8n, lalu masukkan key di tempat credential tersebut. Jangan mengirim key melalui chat atau menuliskannya di file workflow publik.
-3. Pilih model yang tersedia pada akun dan mendukung pemanggilan alat. Nama model dalam template adalah nilai awal yang perlu diperiksa; keberadaannya tidak membuktikan akun memiliki akses.
-4. Pastikan model terhubung ke **AI Agent** dan alat baca terhubung ke port tools agent. Periksa semua ekspresi yang mewarisi token konteks dari Webhook.
-5. Simpan dan publikasikan atau aktifkan workflow AI. Ubah konfigurasi backend berikut, lalu buat ulang layanan `clinic`.
+Jalur saat ini memakai Azure Responses, node **Microsoft Foundry Chat Model 1.1**, dan **AI Agent 3.1** pada n8n Docker 2.49.8. Ikuti [panduan Azure lengkap](azure-setup.md) untuk penjelasan credential, biaya, alat, rotasi key, dan hasil pengujian.
 
-```dotenv
-AGENT_BACKEND=n8n
-N8N_WORKFLOW_MODE=ai
-N8N_WEBHOOK_URL=http://n8n:5678/webhook/beautyclinic-ai
-```
+1. Pastikan container berjalan. Pada clone baru, buka editor n8n di `http://127.0.0.1:5678` dan selesaikan pembuatan akun pemilik sebelum mengimpor credential. Akun pemilik pada komputer demo proyek sudah disiapkan.
+2. Isi `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, dan `AZURE_OPENAI_API_KEY` pada `.env` lokal menggunakan editor. Jangan memasukkan key pada workflow atau file contoh publik.
+3. Jalankan validasi helper, kemudian terapkan konfigurasi:
 
 ```powershell
-docker compose up -d --force-recreate clinic
+python n8n/configure_azure.py
+python n8n/configure_azure.py --apply
 ```
 
-6. Uji dengan profil fiktif. Periksa label `n8n_ai`, jejak nama alat pada aplikasi, dan respons berdasarkan hasil alat. Catat model, tanggal, biaya jika tersedia, serta error tanpa menampilkan rahasia. Riwayat execution n8n tidak disimpan secara default.
+Tanpa `--apply`, helper memvalidasi konfigurasi dan menyiapkan workflow lokal tanpa memanggil Docker atau model. Dengan `--apply`, helper mengimpor credential terenkripsi serta workflow, memublikasikan workflow, memulai ulang n8n, lalu mengubah mode backend menjadi `n8n_ai` dan membuat ulang `clinic` setelah langkah sebelumnya berhasil. Template publik tidak memuat key atau ID credential; referensi credential berada pada salinan runtime lokal.
 
-Koneksi API eksternal baru dapat dinyatakan berhasil setelah eksekusi nyata. Tes dengan penyedia stub hanya memvalidasi mekanisme integrasi. Jika akses model gagal, tampilkan kegagalan secara jujur dan periksa credential atau model; jangan mengubah label menjadi berhasil.
+4. Buka aplikasi lokal dan uji profil fiktif. Pastikan label `n8n_ai`, jejak alat, dan jawaban akhir sesuai data backend. Untuk menjalankan pemeriksaan integrasi dengan model nyata secara eksplisit:
+
+```powershell
+python tests/n8n_ai_smoke.py --live --n8n-version 2.49.8
+```
+
+Perintah smoke test memanggil layanan Azure dan dapat menimbulkan biaya. Periksa versi runtime aktual sebelum mengubah argumen versi. Catat model/deployment, tanggal, hasil, dan biaya hanya jika tersedia, tanpa menampilkan rahasia. Riwayat execution n8n tidak disimpan secara default.
+
+Pengujian nyata pada 1 Desember 2026 telah lulus; rincian dan batasnya ada di [panduan Azure](azure-setup.md#uji-menggunakan-data-fiktif). Tes dengan penyedia stub tetap merupakan bukti terpisah. Jika akses model gagal pada penggunaan berikutnya, tampilkan kegagalan secara jujur dan periksa credential atau deployment; jangan menyamarkan kegagalan dengan simulasi berlabel AI.
+
+Alat rekomendasi menyediakan `budget_summary` yang dihitung backend agar model memakai anggaran dan total harga yang pasti. Kandidat produk merupakan alternatif: Rp95.000 + Rp120.000 melebihi anggaran Rp200.000, sehingga keduanya tidak boleh disebut muat sekaligus. Respons pada kasus ini telah diperiksa melalui antarmuka; hasil uji tetap terbatas pada skenario yang dijalankan dan tidak menjamin semua jawaban model.
 
 ## Alternatif npm jika Docker belum dapat dipakai
 
@@ -162,4 +169,4 @@ docker compose stop
 
 Semua produk, harga, petugas, dan layanan contoh adalah simulasi. Kandidat perawatan merupakan bahan konsultasi; keputusan klinis tetap pada tenaga medis. Tidak ada pembayaran nyata, sinkronisasi rekam medis, WhatsApp produksi, atau booking klinik bersama melalui Pages.
 
-Dokumen dan presentasi v2 tersedia pada `docs/artifacts`. [Video tutorial v2](artifacts/Tutorial_n8n_v2.webm) berdurasi sekitar tiga menit dan menggunakan teks tanpa audio; tersedia pula [tutorial interaktif](artifacts/Tutorial_n8n_Interaktif.html) dan [naskah v2](artifacts/Naskah_Tutorial_v2.txt). Materi ini menjelaskan langkah penyiapan, bukan rekaman eksekusi runtime n8n yang telah berhasil. Kelompok perlu menambahkan rekaman konfigurasi, hasil demo aktual, dan penjelasan kontribusi tiga anggota. Video lama tetap merupakan penjelasan versi 1.
+Materi terbaru pada `docs/artifacts` mencakup [Word v3](artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.docx), [TXT v3](artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.txt), [presentasi v3](artifacts/Presentasi_BeautyClinic_Agentic_AI_v3.pptx), [catatan pembicara](artifacts/Catatan_Pembicara_v3.txt), dan [naskah v3](artifacts/Naskah_Tutorial_v3.txt). [Video Azure v3](artifacts/Tutorial_Azure_n8n_v3.webm) berdurasi tiga menit, memakai caption tanpa audio, dan memiliki [versi interaktif](artifacts/Tutorial_Azure_n8n_Interaktif_v3.html). Video tersebut merupakan panduan langkah, bukan rekaman langsung eksekusi runtime. Kelompok perlu menambahkan rekaman konfigurasi, demo aktual, dan penjelasan kontribusi tiga anggota. Seluruh materi v2 tetap tersedia sebagai arsip 27 November 2026.

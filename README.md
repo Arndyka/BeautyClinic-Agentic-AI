@@ -6,7 +6,11 @@ Prototipe tugas besar untuk kelompok tiga orang: penjadwalan konsultasi klinik k
 
 Demo publik menyimpan data di browser masing-masing. Untuk menjalankan workflow n8n dan reservasi bersama pada satu backend, gunakan instalasi lokal di bawah. Dokumen Word, PowerPoint, dan bahan tutorial versi terbaru tersedia di [docs/artifacts](docs/artifacts).
 
-Pada 27 November 2026, **n8n 2.49.8 melalui Docker berhasil diuji dengan 7 pemeriksaan runtime**. Rekomendasi dan pencarian slot melewati workflow serta alat backend nyata. Mode aktif menggunakan aturan tanpa LLM; workflow AI sudah diimpor dan masih memerlukan credential model. Lihat [bukti runtime](docs/n8n-runtime-result.json) dan [tampilan jejak alat](docs/screenshots/n8n-local-tool-trace.png).
+**Pembaruan 1 Desember 2026: Azure LLM sudah aktif pada aplikasi lokal melalui n8n.** Tujuh pemeriksaan AI lulus, termasuk rekomendasi dan pencarian slot yang memakai model serta alat backend nyata. Native Microsoft Foundry Chat Model memakai Responses API dan AI Agent versi 3.1 pada runtime n8n 2.49.8. Lihat [panduan Azure](docs/azure-setup.md) dan [bukti runtime AI](docs/n8n-ai-runtime-result.json). GitHub Pages tetap demo browser tanpa panggilan Azure.
+
+Materi terbaru **versi 3** mencakup [rancangan Word](docs/artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.docx), [versi TXT](docs/artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.txt), [presentasi PowerPoint](docs/artifacts/Presentasi_BeautyClinic_Agentic_AI_v3.pptx), [catatan pembicara](docs/artifacts/Catatan_Pembicara_v3.txt), [naskah tutorial](docs/artifacts/Naskah_Tutorial_v3.txt), [video tutorial dengan caption](docs/artifacts/Tutorial_Azure_n8n_v3.webm), dan [tutorial interaktif](docs/artifacts/Tutorial_Azure_n8n_Interaktif_v3.html). Video berdurasi tiga menit tanpa audio menjelaskan langkah setup; video ini bukan rekaman langsung eksekusi. Bukti eksekusi nyata tersedia pada [laporan verifikasi Azure](docs/azure-verification.md).
+
+Verifikasi awal 27 November menggunakan workflow tanpa LLM; [bukti simulasi tersebut](docs/n8n-runtime-result.json), Word, PPT, dan video v2 dipertahankan sebagai arsip kondisi tanggal itu.
 
 Nama klinik **Luma Beauty Clinic Demo**, dokter, produk, harga, serta metadata persetujuan katalog seluruhnya simulasi. Data bukan katalog klinik nyata. Sistem tidak memberi diagnosis, resep, analisis foto, atau persetujuan tindakan medis. Semua pilihan tindakan dalam katalog memerlukan konsultasi. Produk tambahan boleh dilewati tanpa menghalangi reservasi.
 
@@ -48,13 +52,18 @@ Jalankan `python server.py` pada terminal kedua. Helper npm memakai data instanc
 
 ### Mengaktifkan AI Agent n8n
 
-1. Import `n8n/workflow-ai.json` untuk Docker atau `.runtime/workflows/workflow-ai.json` untuk npm.
-2. Buka node **OpenAI Chat Model**, pilih kredensial akun sendiri dan model yang mendukung tools. Model awal pada template adalah `gpt-4o-mini`; sesuaikan dengan ketersediaan akun. Tidak ada kredensial di repository.
-3. Publish workflow **BeautyClinic AI Agent with bounded tools**. CLI Docker: `docker compose exec n8n n8n publish:workflow --id=beautyclinic-ai`.
-4. Ubah `.env`: `N8N_WORKFLOW_MODE=ai`. Untuk npm, ubah juga URL webhook menjadi `/webhook/beautyclinic-ai`; Compose menyusun URL dari mode.
-5. Restart backend (`docker compose up -d clinic` atau jalankan ulang Python), lalu uji dengan data fiktif. Panggilan model nyata mengikuti biaya akun sendiri.
+Workflow AI sekarang memakai **Microsoft Foundry Chat Model (Azure OpenAI)** dengan Responses API. Buka editor n8n dan selesaikan pembuatan akun pemilik untuk instance baru. Isi `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, dan `AZURE_OPENAI_API_KEY` pada `.env` lokal sesuai `.env.example`, lalu jalankan:
 
-Mode **n8n_simulation** benar-benar memanggil webhook n8n dan read-tools backend, tetapi format jawaban memakai aturan tanpa LLM. Mode **n8n_ai** menjalankan node AI Agent, chat model, dan tiga HTTP tools. Tidak ada fallback diam-diam jika n8n gagal. Lihat `docs/VERIFICATION.md` untuk hasil yang benar-benar sudah diuji; keberadaan template AI tidak membuktikan akun model eksternal telah diuji.
+```powershell
+python n8n/configure_azure.py
+python n8n/configure_azure.py --apply
+```
+
+Perintah pertama hanya memvalidasi konfigurasi dan menyiapkan workflow privat. `--apply` mengimpor credential terenkripsi serta workflow, memublikasikannya, merestart n8n, lalu mengaktifkan mode `n8n_ai` pada backend. Helper tidak melakukan inference. API key tidak masuk file workflow, perintah terminal, browser, atau Git. Model memakai nama deployment Azure, bukan nama model yang ditebak.
+
+Native node menggunakan base URL `<resource>/openai/v1`. Pengujian 1 Desember menggunakan deployment `gpt-5.4-mini-TaskForce`. Lihat [panduan Azure](docs/azure-setup.md) untuk rotasi credential, batas penggunaan, dan uji live. Jalur otomatis ini khusus Docker; konfigurasi npm perlu memilih credential node Azure dan URL callback npm secara manual.
+
+Mode **n8n_simulation** memanggil webhook n8n dan read-tools backend dengan jawaban aturan tanpa LLM. Mode **n8n_ai** menjalankan AI Agent, model Azure, dan tiga HTTP tools. Tidak ada fallback diam-diam jika n8n atau model gagal. [Hasil verifikasi](docs/VERIFICATION.md) membedakan pemeriksaan simulasi, model nyata, dan batas pengujian.
 
 ### Kontrak integrasi
 
@@ -172,6 +181,15 @@ python tests/n8n_smoke.py --runtime docker --n8n-version 2.49.8
 
 Hasil lokal tersimpan di `.runtime/n8n-smoke-result.json`. Pengujian ini memakai profil fiktif dan tidak membuat booking atau memanggil model berbayar.
 
+Untuk konfigurasi Azure jalankan tes offline dan, hanya bila hendak memakai model nyata, smoke test AI:
+
+```powershell
+python -m unittest discover -s tests -p "test_configure_azure.py" -v
+python tests/n8n_ai_smoke.py --live --runtime docker --n8n-version 2.49.8
+```
+
+Flag `--live` mengizinkan dua percakapan sintetis yang dapat melibatkan beberapa panggilan model. Tiga percakapan lain memeriksa gate lokal; tidak ada booking atau pembayaran dibuat. Laporan berada di `.runtime/n8n-ai-smoke-result.json`. CI hanya menjalankan tes offline, bukan provider berbayar.
+
 ## Batas penerapan
 
 Prototipe hanya untuk komputer lokal dan data fiktif. Belum menerapkan autentikasi pasien, persetujuan medis nyata, review katalog klinis, audit operasional lengkap, enkripsi basis data, retensi data, sinkronisasi kalender, multi-cabang, atau deploy produksi. Clinical gate berbasis teks dapat melewatkan ungkapan yang tidak dikenal. Peluncuran untuk klinik nyata memerlukan validasi klinis, arsitektur keamanan dan privasi yang sesuai, serta uji operasional terpisah.
@@ -182,4 +200,4 @@ Prototipe hanya untuk komputer lokal dan data fiktif. Belum menerapkan autentika
 - Judul dan anggota: batas 25 November 2026 pukul 12.00 WIB.
 - Pengumpulan video tutorial pembuatan, presentasi, dan file proyek: 7 Desember 2026 pukul 12.00 WIB; link mengikuti pemberitahuan dosen.
 - Presentasi: 7–22 Desember 2026 sesuai hasil undian.
-- Nama anggota, NIM, nama dosen/mata kuliah, hasil validasi klinik, serta bukti API nyata harus dilengkapi tim. Jangan mengklaim pengumpulan, persetujuan, atau pengujian yang belum dilakukan.
+- Angel Lastriani Munthe (101012580020) sudah dicantumkan; nama/NIM dua anggota lain dan nama dosen/mata kuliah masih perlu dilengkapi. Bukti API nyata tersedia pada laporan 1 Desember. Validasi klinik dan pengumpulan tugas belum dilakukan; jangan mengklaim persetujuan atau pengujian di luar bukti yang tersedia.

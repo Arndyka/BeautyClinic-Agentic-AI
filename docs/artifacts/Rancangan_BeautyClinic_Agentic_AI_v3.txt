@@ -1,0 +1,440 @@
+﻿Rancangan Proyek BeautyClinic Agentic AI
+
+Konsultasi klinik kecantikan dan rekomendasi produk sesuai kebutuhan
+
+Tugas besar kelompok tiga orang | Versi 3 | 1 Desember 2026
+
+Judul proyek yang diusulkan
+
+Implementasi Agen Penjadwalan Konsultasi Klinik Kecantikan, Rekomendasi Perawatan dan Produk, serta Manajemen Slot Berbasis Agentic AI
+
+Ringkasan proyek
+
+BeautyClinic Agentic AI membantu pengunjung menyampaikan kebutuhan, memahami pilihan layanan, menemukan produk tambahan yang relevan, dan memesan jadwal konsultasi. Pengunjung dapat memesan konsultasi tanpa membeli produk. Agen menjelaskan pilihan dari katalog, sedangkan aplikasi memvalidasi jadwal, harga, stok, serta persetujuan transaksi.
+
+Versi 3 mengaktifkan Azure Responses melalui AI Agent n8n lokal dan telah lulus pengujian percakapan dengan alat backend. Demo GitHub Pages tetap menyimpan data per perangkat; reservasi lokal memakai Python dan SQLite. Klinik, petugas, produk, harga, serta stok merupakan data fiktif untuk demonstrasi akademik.
+
+Rekomendasi perawatan adalah kandidat untuk dibahas pada konsultasi. Aplikasi tidak menetapkan diagnosis, meresepkan obat, atau menyatakan bahwa suatu tindakan pasti sesuai bagi pengunjung. Keputusan klinis memerlukan penilaian tenaga medis.
+
+Anggota kelompok
+
+Anggota 1: Angel Lastriani Munthe — NIM 101012580020
+
+Anggota 2: [Nama dan NIM]
+
+Anggota 3: [Nama dan NIM]
+
+Tujuan pembaca
+
+Dokumen ini menjadi dasar pengembangan, pembagian tugas, penjelasan model bisnis, pengujian, dan persiapan presentasi. Hasil pengujian aktual disimpan terpisah dari target agar kelompok dapat menunjukkan bukti sesuai versi program yang dijalankan.
+
+
+
+1 Ketentuan tugas dan hasil yang disiapkan
+
+Ketentuan berikut berasal dari instruksi tugas besar yang diberikan. Jalur kelompok ini adalah proyek yang memiliki model menghasilkan uang dari Agentic AI; proyek ini tidak diklaim telah disubmit ke hackathon Indosat.
+
+Jumlah anggota maksimum tiga orang. Angel Lastriani Munthe, NIM 101012580020, sudah tercantum; dua anggota lainnya masih perlu dilengkapi.
+
+Platform bebas. Versi 3 menggunakan Python, SQLite, antarmuka web, n8n Docker 2.49.8, dan Azure Responses. GitHub Pages menyediakan demo browser yang terpisah.
+
+Judul dan anggota harus disubmit pada 25 November 2026 pukul 12.00 WIB.
+
+Video tutorial pembuatan proyek, presentasi proyek, serta file proyek dikumpulkan pada 7 Desember 2026 pukul 12.00 WIB. Link pengumpulan menyusul dari pengajar.
+
+Presentasi berlangsung pada 7–22 Desember 2026 sesuai jadwal undian.
+
+Paket kerja proyek
+
+Dokumen Word dan TXT: rancangan, kebutuhan, alur agent, model bisnis, pengujian, dan rencana pengerjaan.
+
+File proyek: backend, antarmuka, workflow n8n, konfigurasi Docker Compose, data contoh, uji otomatis, serta petunjuk menjalankan dan menerbitkan demo.
+
+Presentasi: masalah, solusi, arsitektur, demo, model pendapatan, evaluasi, dan pembagian kerja.
+
+Bahan tutorial: urutan pembuatan, penjelasan kode, skenario demo, serta video atau naskah sesuai berkas yang tersedia dalam paket.
+
+Batas versi tugas besar
+
+Cakupan awal adalah satu cabang klinik dan reservasi konsultasi berdurasi tetap. Katalog perawatan ditampilkan sebagai pilihan untuk dibahas. Produk dapat dipilih secara opsional sebagai reservasi stok simulasi. Bukti pemesanan bukan kuitansi pembayaran.
+
+Integrasi WhatsApp, pembayaran nyata, pengiriman produk, rekam medis, analisis foto, persetujuan klinis nyata, dan sinkronisasi kalender eksternal berada di luar versi awal. Penerapan di klinik nyata memerlukan penyesuaian data, kebijakan akses, dan evaluasi klinik.
+
+Definisi keberhasilan
+
+Kelompok dapat menjalankan aplikasi dari petunjuk, memperlihatkan percakapan dan penggunaan alat, membuat reservasi yang konsisten, menjelaskan rekomendasi produk, serta menunjukkan hasil pengujian. Klaim peningkatan penjualan hanya dapat disimpulkan setelah pengukuran pada pengguna nyata.
+
+
+
+2 Masalah pengguna dan nilai bisnis
+
+Masalah yang akan divalidasi
+
+Hipotesis awal: staf klinik mengulang jawaban tentang layanan, biaya, dan jadwal; pengunjung kesulitan memilih layanan atau produk; dan perpindahan jadwal berpotensi menimbulkan pencatatan yang tidak konsisten. Hipotesis ini perlu divalidasi melalui wawancara, bukan dianggap sebagai hasil survei.
+
+Pengguna dan kebutuhan
+
+Pengunjung: memahami pilihan sesuai kebutuhan dan anggaran, mengetahui total biaya, lalu memperoleh jadwal yang benar.
+
+Staf klinik: melihat reservasi, menutup slot yang tidak tersedia, dan menerima kasus yang memerlukan penjelasan manusia.
+
+Pemilik klinik: memantau permintaan konsultasi dan minat produk tambahan, sambil menjaga kualitas layanan.
+
+Kelompok pengembang: menawarkan pemasangan dan pemeliharaan sistem kepada klinik.
+
+Skenario utama
+
+Pengunjung menyatakan kulit terasa kering, ingin berkonsultasi, sudah memiliki pembersih, dan menyiapkan anggaran tambahan produk Rp200.000. Sistem mencari kandidat katalog yang relevan, menghindari kategori yang telah dimiliki, lalu menjelaskan pilihan beserta harga. Pengunjung boleh melewati seluruh penawaran dan langsung memilih jadwal konsultasi.
+
+Cross selling yang berbasis kebutuhan
+
+Cross-selling berarti menawarkan produk pelengkap yang relevan dengan kebutuhan yang disampaikan. Contohnya, pengunjung yang ingin berdiskusi tentang rutinitas perawatan dapat melihat kandidat pelembap dari katalog. Penawaran tidak membuktikan kecocokan klinis; manfaat dan batas produk harus mengacu pada informasi yang telah ditinjau klinik.
+
+Rekomendasi dibatasi pada beberapa pilihan yang tersedia, bukan seluruh katalog.
+
+Alasan pilihan, harga, dan stok ditampilkan dengan jelas.
+
+Produk tidak dipilih otomatis dan penolakan tidak menghalangi konsultasi.
+
+Anggaran produk tambahan terpisah dari biaya konsultasi; total akhir tetap ditampilkan bersama.
+
+Riwayat alergi atau kebutuhan penilaian medis mengutamakan konsultasi, bukan penjualan.
+
+Rencana validasi singkat
+
+Wawancarai satu calon pengguna staf dan dua calon pengunjung bila tersedia. Tanyakan langkah pemesanan saat ini, informasi yang sering ditanyakan, dan kapan mereka membutuhkan bantuan manusia. Catat temuan serta persetujuan penggunaan kutipan; jangan menyatakan wawancara selesai sebelum dilakukan.
+
+
+
+3 Kebutuhan fungsional aplikasi
+
+Alur pengunjung
+
+1. Membuka aplikasi dan membaca mode: demo browser, simulasi n8n lokal, atau n8n dengan model AI; seluruhnya memakai data contoh.
+
+2. Mengisi kebutuhan, jenis kulit menurut pengunjung sendiri, anggaran produk tambahan, produk yang sudah dimiliki, dan informasi batasan yang relevan.
+
+3. Meminta rekomendasi atau berdiskusi melalui chat. Sistem menampilkan alasan serta daftar alat yang digunakan.
+
+4. Melihat kandidat layanan dan produk. Jika informasi tidak memadai, sistem meminta klarifikasi atau mengarahkan ke petugas.
+
+5. Memilih tanggal dan petugas konsultasi dari slot yang tersedia.
+
+6. Memeriksa ringkasan nama, jadwal, biaya konsultasi, produk opsional, serta jumlah biaya.
+
+7. Mengonfirmasi pemesanan. Sistem memeriksa kembali slot dan stok sebelum menyimpan.
+
+8. Membuka daftar reservasi untuk membatalkan atau menjadwal ulang sesuai slot yang tersedia.
+
+Alur admin
+
+Admin backend lokal memasukkan kunci akses, melihat reservasi, dan mengatur slot yang diblokir. Panel pada Pages hanya menampilkan data simulasi perangkat itu. Kunci admin tidak boleh ditanam pada situs publik. Data chat tidak diperlukan pada daftar admin.
+
+Aturan rekomendasi
+
+Hanya menggunakan produk dan layanan pada katalog; tidak membuat nama produk, harga, atau klaim manfaat baru.
+
+Menyaring stok habis, informasi bahan yang tidak lengkap, batasan profil, anggaran, serta kategori yang sudah dimiliki.
+
+Informasi alergi atau kondisi yang perlu penilaian profesional dapat menghasilkan nol produk dan arahan konsultasi.
+
+Backend memeriksa total produk pilihan terhadap anggaran. Alat rekomendasi menghitung budget_summary agar agent menjelaskan kandidat sebagai alternatif ketika seluruhnya melebihi anggaran.
+
+Perawatan yang memerlukan penilaian klinis tidak langsung dipesan sebagai tindakan; yang dipesan adalah sesi konsultasi.
+
+Kebutuhan pengalaman pengguna
+
+Antarmuka menggunakan bahasa Indonesia, dapat dipakai di laptop dan ponsel, menampilkan pesan kesalahan yang jelas, serta menahan pengiriman berulang saat proses berlangsung. Konfirmasi berhasil hanya tampil setelah server menyimpan data.
+
+
+
+4 Arsitektur dan perilaku agent
+
+Pilihan implementasi
+
+Versi 3 memakai n8n Docker 2.49.8 dengan Microsoft Foundry Chat Model 1.1 dan AI Agent 3.1. Azure Responses memproses percakapan dan memilih alat baca. Backend tetap memvalidasi katalog, sesi, harga, stok, serta transaksi. GitHub Pages menjalankan demo browser yang terpisah [S6].
+
+Alur lokal: antarmuka web → Python → webhook n8n terautentikasi → AI Agent dan Azure → alat baca backend → jawaban. Token konteks membatasi akses alat; model tidak menerima kunci admin. Reservasi memerlukan konfirmasi dan transaksi SQLite. Agent memiliki maksimum empat iterasi, tanpa alat mutasi.
+
+Pembagian peran AI dan aplikasi
+
+AI: memahami permintaan, memilih alat yang relevan, meminta klarifikasi, dan menyusun penjelasan berdasarkan hasil alat.
+
+Alat aplikasi: membaca katalog, menyaring kandidat, serta mengambil slot yang benar-benar tersedia.
+
+Layanan transaksi: memvalidasi identitas sesi, persetujuan, jadwal, stok, dan total harga sebelum menyimpan.
+
+Pengunjung: memilih produk tambahan dan mengonfirmasi pemesanan melalui antarmuka.
+
+Tenaga klinis: menilai kondisi dan menentukan tindakan atau rekomendasi klinis pada penggunaan nyata.
+
+Tiga mode utama yang harus dibedakan
+
+Demo Pages memakai aturan dan penyimpanan per browser. n8n_simulation menjalankan aturan lokal tanpa LLM. n8n_ai memakai Azure Responses dan alat baca; alur nyata telah diuji pada 1 Desember 2026. Credential tersimpan terenkripsi di n8n. Jalur Python langsung tetap tersedia untuk kompatibilitas.
+
+Alur keputusan agent
+
+1. Baca pesan dan profil; periksa apakah ada kebutuhan eskalasi klinis.
+
+2. Jika informasi kurang, minta klarifikasi. Jika cukup, pilih alat katalog, rekomendasi, atau jadwal.
+
+3. n8n menjalankan alat baca backend dengan autentikasi dan token konteks yang divalidasi.
+
+4. Pada n8n_ai, hasil alat dikembalikan ke agent untuk penjelasan; pada simulasi, jawaban disusun dengan aturan.
+
+5. Jika pengguna ingin memesan, arahkan ke ringkasan dan tombol konfirmasi.
+
+6. Jika API gagal, tampilkan kegagalan dengan jelas; jangan mengarang keberhasilan atau mengganti label menjadi AI aktif.
+
+Bukti untuk presentasi
+
+Bukti 1 Desember 2026 mencatat dua percakapan Azure yang memanggil alat dan menghasilkan jawaban akhir. Penolakan produk serta batas klinis berhenti sebelum model. Tampilkan jejak alat dan canvas workflow tanpa rahasia. Rincian: docs/azure-verification.md.
+
+
+
+5 Data dan konsistensi reservasi
+
+Data inti
+
+Katalog layanan: identitas, nama, biaya, durasi, deskripsi, dan kebutuhan konsultasi.
+
+Katalog produk: identitas, kategori, harga, stok, bahan, kebutuhan yang dicakup, batasan, dan status data contoh.
+
+Slot: petugas, tanggal, jam, status blokir, serta ketersediaan.
+
+Reservasi: identitas sesi pemilik, nama pengunjung, slot, layanan, produk, total, status, dan identitas permintaan.
+
+Sesi: token untuk mengaitkan rekomendasi dan reservasi dengan pengunjung.
+
+Profil rekomendasi: kebutuhan dan batasan yang diperlukan untuk memvalidasi pilihan produk.
+
+Aturan manajemen slot
+
+Versi awal menggunakan slot konsultasi tetap 30 menit untuk setiap petugas. Satu slot hanya dapat ditempati satu reservasi aktif. Seluruh waktu untuk pengguna ditampilkan dalam WIB. Pemblokiran slot tidak boleh membatalkan reservasi yang sudah aktif secara diam-diam.
+
+Pemeriksaan akhir dan penyimpanan dilakukan dalam satu transaksi basis data. Dua pengguna dapat melihat slot yang sama, tetapi hanya satu yang boleh berhasil mengonfirmasi. SQLite mendukung satu penulis pada satu waktu; aplikasi tetap perlu menangani konflik dan melakukan validasi di dalam transaksi [S1].
+
+Permintaan yang diulang memakai request_id yang sama harus menghasilkan reservasi yang sama, bukan duplikasi.
+
+Request_id yang dipakai ulang dengan isi berbeda ditolak.
+
+Jika jadwal baru penuh, penjadwalan ulang gagal dan jadwal lama tetap utuh.
+
+Pembatalan membebaskan slot serta mengembalikan reservasi stok simulasi satu kali.
+
+Perubahan reservasi memerlukan kepemilikan sesi; mengetahui nomor reservasi saja tidak cukup.
+
+Perubahan harga dan stok terakhir diperiksa server sebelum komit.
+
+Pemisahan data dan integrasi
+
+API key Azure berada pada .env lokal dan credential n8n terenkripsi. Template publik tidak memuat key atau ID credential; referensi hanya ada pada workflow runtime lokal. store:false mengatur objek respons API, bukan seluruh retensi layanan Azure. Data Pages tetap terpisah dari SQLite lokal.
+
+Batas yang disengaja
+
+Kalender eksternal dan notifikasi belum menjadi sumber reservasi. Pembayaran nyata tidak tersedia. Angka produk terpilih pada demo adalah minat atau reservasi produk, bukan penjualan dibayar. Perubahan ke jadwal tindakan dengan durasi berbeda memerlukan model resource dan validasi interval yang lebih lengkap.
+
+
+
+6 Rekomendasi yang dapat dijelaskan
+
+Kebijakan kandidat produk
+
+Produk disaring menurut stok, anggaran, kebutuhan, kategori yang sudah dimiliki, dan batasan profil. Alat recommend_products menghitung budget_summary berisi anggaran, total seluruh kandidat, serta apakah semuanya muat. Agent memakai angka backend untuk menjelaskan alternatif. Hasil nol rekomendasi tetap sah.
+
+Saran awal bukan jaminan cocok. AAD menjelaskan bahwa jenis kulit dapat membantu pemilihan, tetapi produk tetap dapat memicu iritasi; riwayat alergi dan informasi bahan tidak boleh dianggap lengkap hanya dari percakapan singkat [S2].
+
+Perawatan dan penilaian profesional
+
+Konsultasi kosmetik diperlukan untuk membahas pilihan tindakan, risiko, dan hasil yang realistis. AAD menekankan penilaian kondisi kulit serta kesehatan oleh dokter [S3]. Karena itu, agent hanya menjelaskan kandidat layanan dari katalog dan membantu menjadwalkan konsultasi.
+
+Permintaan diagnosis, obat resep, atau kepastian suatu tindakan dialihkan ke tenaga medis.
+
+Keluhan reaksi berat tidak digunakan sebagai peluang penjualan; sistem menghentikan rekomendasi produk dan mendorong pertolongan medis yang sesuai.
+
+Kehamilan, perawatan aktif, alergi, atau informasi yang tidak cukup memerlukan penilaian profesional sebelum rekomendasi yang lebih spesifik.
+
+Produk fiktif tidak diberi nomor notifikasi BPOM palsu atau klaim telah disetujui dokter nyata.
+
+Jika memakai katalog nyata, informasi produk diverifikasi dari produsen dan kanal resmi. Cek Produk BPOM menjadi rujukan pengecekan registrasi, bukan pembuktian cocok untuk individu [S4].
+
+Contoh penjelasan rekomendasi
+
+“Dua kandidat berharga Rp95.000 dan Rp120.000. Totalnya Rp215.000, melebihi anggaran produk Rp200.000 sebesar Rp15.000. Pilih salah satu jika ingin tetap sesuai anggaran, atau lewati produk dan lanjutkan konsultasi.” Penjelasan ini telah diperiksa pada UI dengan data fiktif; bukan jaminan semua jawaban model selalu tepat.
+
+Contoh ketika tidak menjual
+
+“Informasi yang Anda sampaikan memerlukan penilaian petugas. Saya dapat membantu mencari jadwal konsultasi. Untuk saat ini, saya tidak menambahkan rekomendasi produk.”
+
+Prinsip data pengguna
+
+Gunakan profil dan nama fiktif saat demonstrasi. Hindari memasukkan data kesehatan nyata ke API eksternal dalam tugas besar. Jika sistem diterapkan nyata, klinik perlu menentukan persetujuan, akses, penyimpanan, dan penghapusan data sesuai kebutuhan operasional serta ketentuan yang berlaku.
+
+
+
+7 Model bisnis dan ukuran keberhasilan
+
+Siapa yang membayar
+
+Calon pelanggan adalah klinik kecantikan yang membutuhkan bantuan administrasi reservasi dan penyajian katalog. Kelompok menawarkan jasa pemasangan, penyesuaian katalog, pelatihan staf, serta pemeliharaan bulanan. Produk tambahan merupakan potensi pendapatan klinik; pendapatan pengembang berasal dari layanan sistem.
+
+Simulasi harga layanan
+
+Asumsi untuk diskusi: pemasangan Rp1.500.000 per klinik dan pemeliharaan Rp500.000 per bulan. Dengan tiga klinik, pendapatan pemasangan satu kali Rp4.500.000 dan pendapatan berulang Rp1.500.000 per bulan. Ini bukan harga pasar terverifikasi atau pendapatan yang telah diperoleh.
+
+Biaya API, hosting, waktu dukungan, penyesuaian katalog, dan pemeliharaan mengurangi pendapatan. Contoh biaya operasional Rp600.000 per bulan menyisakan Rp900.000 sebelum tenaga kerja, pajak, dan biaya lain. Seluruh angka merupakan asumsi yang perlu diuji.
+
+Contoh potensi cross selling
+
+Jika terdapat 100 konsultasi selesai, 20 pelanggan benar-benar membeli produk tambahan, dan rata-rata nilai produk Rp150.000, maka penjualan produk tambahan bernilai Rp3.000.000. Angka tersebut merupakan omzet produk, bukan laba dan bukan otomatis dampak agent. Pembandingan terhadap kondisi awal diperlukan untuk menilai pengaruh sistem.
+
+Metrik operasional dan bisnis
+
+Penyelesaian reservasi: reservasi berhasil dibagi sesi yang memulai pemesanan.
+
+Waktu administrasi: waktu dari kebutuhan lengkap sampai konfirmasi, dibandingkan alur manual.
+
+Konflik reservasi: kejadian lebih dari satu reservasi aktif pada slot yang sama; target uji nol.
+
+Minat produk: reservasi yang memilih produk dibagi reservasi yang menerima penawaran.
+
+Attach rate pembelian: konsultasi selesai dengan pembelian produk dibagi konsultasi selesai yang memenuhi cakupan pengukuran.
+
+Keandalan rekomendasi: persentase keluaran yang sesuai katalog, harga, stok, anggaran, dan kebijakan pengalihan.
+
+Cara menguji tanpa mengarang hasil
+
+Gunakan skenario yang sama pada alur manual dan aplikasi. Catat jumlah kasus, durasi, keberhasilan, serta kesalahan. Untuk versi simulasi, laporkan minat produk dan akurasi aturan saja; pengukuran penjualan dibayar memerlukan data transaksi nyata yang belum tersedia pada prototipe.
+
+
+
+8 Pengujian dan pembagian tugas
+
+Skenario penerimaan
+
+1. Profil normal: kandidat sesuai katalog dan jumlah produk opsional dibatasi.
+
+2. Anggaran rendah atau stok habis: keluaran kosong atau alternatif yang memenuhi batas; tidak ada harga fiktif.
+
+3. Kategori sudah dimiliki: tidak ditawarkan ulang sebagai produk tambahan.
+
+4. Alergi atau kebutuhan penilaian medis: rekomendasi dibatasi dan konsultasi tetap tersedia.
+
+5. Dua sesi memesan slot yang sama: hanya satu reservasi berhasil.
+
+6. Pengiriman ulang request_id: tidak menggandakan reservasi; isi berbeda ditolak.
+
+7. Jadwal ulang menuju slot penuh: reservasi lama tetap aktif.
+
+8. Pembatalan: slot dan stok dilepas satu kali.
+
+9. Sesi lain mencoba mengubah reservasi: ditolak.
+
+10. Admin tanpa kunci benar: akses ditolak.
+
+11. Mode AI tanpa konfigurasi atau saat API gagal: status jujur; tidak ada klaim transaksi berhasil.
+
+12. Tampilan ponsel dan laptop: form, pilihan slot, total biaya, dan pesan kesalahan dapat dibaca.
+
+Pembagian tiga anggota
+
+Anggota 1: Angel Lastriani Munthe, NIM 101012580020. Usulan tugas: backend, basis data, transaksi slot, integrasi n8n, dan uji otomatis.
+
+Anggota 2: antarmuka, integrasi chat dan katalog, alur konfirmasi, serta pengujian pengalaman pengguna.
+
+Anggota 3: kurasi data demo, validasi kebutuhan, model bisnis, dokumen, presentasi, dan penyuntingan video.
+
+Ketiga anggota tetap memahami konsep agentic, menjelaskan kontribusi masing-masing, dan meninjau hasil pengujian bersama. Penggunaan template atau bantuan AI harus dijelaskan sesuai aturan akademik pengajar.
+
+Bukti pengujian
+
+Pada 1 Desember 2026, 20 tes backend lulus dalam 4,893 detik, 7 tes helper Azure lulus, dan 7 pemeriksaan AI nyata lulus. Produk memanggil recommend_products dalam 9,235 detik; slot memanggil get_available_slots dalam 6,219 detik. Pemeriksaan UI terpisah 8,698 detik menunjukkan Rp215.000 melampaui anggaran Rp200.000. Ini satu pengukuran lokal, bukan benchmark atau jaminan semua jawaban. Bukti: docs/azure-verification.md.
+
+
+
+9 Jadwal dan bahan presentasi
+
+Rencana hingga pengumpulan
+
+25 November: menetapkan judul dan anggota; pengumpulan judul paling lambat pukul 12.00 WIB sesuai ketentuan pengajar.
+
+26–28 November: menyesuaikan katalog dan profil; menyiapkan repo, demo Pages, serta workflow n8n lokal.
+
+29 November–1 Desember: menyelesaikan integrasi Azure dan memeriksa percakapan alat serta penjelasan anggaran. Hasil aktual dicatat 1 Desember 2026.
+
+2–3 Desember: meninjau skenario uji, menyiapkan demo kelompok, dan memeriksa konsistensi penjelasan terhadap katalog.
+
+4 Desember: validasi demo dan model bisnis; perbaikan dari uji pengguna.
+
+5–6 Desember: merekam kontribusi anggota, menyunting video, memeriksa presentasi dan paket proyek.
+
+7 Desember: mengumpulkan video, presentasi, dan file proyek sebelum pukul 12.00 WIB.
+
+7–22 Desember: presentasi menurut hasil undian.
+
+Urutan presentasi
+
+Masalah dan target pengguna → solusi dan cakupan → contoh perjalanan pengunjung → arsitektur → alat agent → aturan rekomendasi → konsistensi slot → demo → model bisnis → hasil pengujian aktual → kontribusi anggota → pengembangan berikutnya.
+
+Urutan video tutorial pembuatan
+
+Gunakan Naskah_Tutorial_v3.txt dan Tutorial_Azure_n8n_v3.webm untuk konfigurasi Azure, tools, anggaran, reservasi, serta batas Pages. Video v3 berupa panduan berteks tanpa audio, bukan rekaman eksekusi. Kelompok perlu menambahkan demo aktual dan narasi kontribusi. Video v1 dan v2 tetap historis.
+
+Referensi primer
+
+S1 SQLite Transaction — Buka sumber
+
+S2 AAD How to test skin care products — Buka sumber
+
+S3 AAD Best questions to ask when considering a cosmetic treatment — Buka sumber
+
+S4 BPOM Cek Produk Kosmetika — Buka sumber
+
+S5 n8n AI Agent untuk orkestrasi lokal — Buka sumber
+
+Referensi klinis ditinjau 25 November 2026; n8n dan Pages 27 November; Azure Responses 1 Desember. Sumber klinis tidak memvalidasi produk fiktif. Rujukan Azure: docs/azure-setup.md.
+
+
+
+10 Deployment Azure dan tutorial n8n lokal
+
+Pemisahan lingkungan
+
+Demo publik: https://arndyka.github.io/BeautyClinic-Agentic-AI/. Pemeriksaan Pages 27 November 2026 mencatat HTTP 200 dan alur demo berhasil. Halaman ini hanya memakai data browser per perangkat, tidak memanggil Azure atau berbagi reservasi.
+
+Aplikasi AI lokal memakai Python, SQLite, dan n8n Docker 2.49.8. ZIP n8n-master.zip berisi source 3.5.0 sebagai referensi; runtime tidak diganti. Node Agent memakai versi 3.1 karena versi 2.2 menolak model Responses.
+
+Urutan penyiapan
+
+1. Baca docs/azure-setup.md. Jalankan python n8n/setup.py dan docker compose up -d --build dari root repo.
+
+2. Pada clone baru, buka editor n8n lokal dan buat akun pemilik. Akun komputer demo sudah tersedia; jangan membagikan detail login.
+
+3. Isi endpoint, deployment, dan API key Azure pada .env lokal sesuai .env.example. Jangan merekam layar saat memasukkan rahasia.
+
+4. Jalankan python n8n/configure_azure.py untuk validasi tanpa panggilan model, lalu tambahkan --apply untuk impor credential dan workflow.
+
+5. Helper memublikasikan workflow, restart n8n, lalu mengaktifkan mode AI backend. Template publik tidak menyertakan ID credential atau key.
+
+6. Uji profil fiktif pada localhost:8765. Perintah uji nyata: python tests/n8n_ai_smoke.py --live --n8n-version 2.49.8. Panggilan Azure dapat menimbulkan biaya.
+
+7. Rekam alat, jawaban, dan hasil uji. Untuk rotasi key, perbarui .env lalu jalankan helper --apply lagi. Jumlah request provider serta biaya seluruh pengujian belum diukur.
+
+Rahasia dan status hasil
+
+Jangan unggah .env, login, cookie, database pribadi, atau ekspor credential. Model memakai store:false, reasoning rendah, maksimum 1.200 output token, dan tanpa retry otomatis. Semua data demo fiktif; hasil uji tidak membuktikan keamanan produksi atau efektivitas klinis.
+
+Referensi tambahan
+
+S6 GitHub Pages: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+
+S7 n8n Docker Compose: https://docs.n8n.io/hosting/installation/server-setups/docker-compose/
+
+S8 n8n impor workflow: https://docs.n8n.io/workflows/export-import/
+
+Tautan referensi pada dokumen Word
+https://www.sqlite.org/lang_transaction.html
+https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products
+https://www.aad.org/public/cosmetic/safety/ask-questions
+https://cekbpom.pom.go.id/produk-kosmetika
+https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/
