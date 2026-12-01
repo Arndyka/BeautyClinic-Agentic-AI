@@ -1,0 +1,53 @@
+SLIDE 1 — BeautyClinic dengan UiPath
+Judul lengkap: Implementasi Agen Penjadwalan Konsultasi Klinik Kecantikan Rekomendasi Perawatan dan Produk serta Manajemen Slot Berbasis Agentic AI. Ini proyek tugas besar tiga anggota. Angel Lastriani Munthe, NIM 101012580020. Dua identitas anggota masih harus dilengkapi. Versi 5 memakai UiPath Maestro Flow di VS Code. File versi lama disimpan sebagai riwayat. Klinik, produk, tenaga konsultasi, serta transaksi bersifat fiktif.
+
+SLIDE 2 — Masalah dan tujuan proyek
+Jelaskan masalah sebagai hipotesis proyek, bukan hasil survei yang belum dilakukan. Tujuan prototipe ialah menyatukan informasi, pilihan produk, dan konsultasi. Ukuran awal yang dapat diuji meliputi waktu respons, keberhasilan reservasi, serta persentase pengunjung yang memilih produk secara sukarela. Proyek tidak menjamin peningkatan penjualan.
+
+SLIDE 3 — Alur pengunjung
+Pengunjung mengisi profil dengan data fiktif. Tombol Lihat rekomendasi saya menjalankan aturan backend dan menyimpan persetujuan rekomendasi. Chat yang memenuhi syarat menjalankan UiPath dan model. Pengunjung memilih produk bila diinginkan, memilih slot, membaca ringkasan, lalu memberi konfirmasi. Output agent bukan transaksi reservasi.
+
+SLIDE 4 — Cross selling sesuai anggaran
+Contoh ini memakai data katalog simulasi. Dua kandidat berjumlah Rp215.000 sehingga tidak boleh disebut satu paket yang memenuhi anggaran Rp200.000. Jawaban menjelaskan alternatif dan pengunjung dapat melewati semua produk. Perbandingan ini harus dibuktikan pada demo nyata. Aplikasi tidak memberi diagnosis, resep, atau jaminan kecocokan individual.
+
+SLIDE 5 — Rencana pendapatan kelompok
+Model bisnis memenuhi ketentuan kelompok lebih dari satu orang dengan menghubungkan Agentic AI pada potensi pendapatan. Tim dapat menjual jasa implementasi dan pemeliharaan. Nilai contoh mengikuti rancangan proyek terdahulu dan harus diuji dengan calon pelanggan. Jangan menyamakan nilai reservasi demo, pembayaran, omzet, dan laba. Biaya per percakapan, dukungan, UiPath, API, dan hosting perlu dicatat sebelum menentukan harga nyata.
+
+SLIDE 6 — Arsitektur lokal dan cloud
+Website dan backend Python berjalan di laptop. SQLite menyimpan akun dan reservasi simulasi. Backend membuat snapshot berisi data yang dibutuhkan untuk satu permintaan. UiPath Cloud menjalankan Flow dan agent, lalu agent menggunakan Azure dan alat baca yang bekerja atas snapshot. Hasil kembali ke backend untuk diperiksa. Transaksi reservasi tetap berada pada Python dan SQLite. Tidak ada tunnel untuk mengekspos localhost. Sumber proyek: docs/uipath-guide.md.
+
+SLIDE 7 — Urutan node Flow utama
+ID node utama: start, validateRequest, allowAgent, beautyAgent, formatResult, endAgent. Cabang false memakai guardedResult lalu endGuarded. Update Variable adalah pengaturan Advanced pada Script formatResult atau guardedResult, bukan node tambahan. End juga memetakan variabel result. Tiga koneksi tool adalah beautyAgent ke get_catalog, recommend_products, dan get_available_slots. Sumber implementasi: docs/uipath-node-worksheet.md. Diagram adalah penjelasan struktur, bukan bukti eksekusi.
+
+SLIDE 8 — Drag dan drop pada kanvas
+Gunakan project latihan terpisah agar final tetap aman. Tunjukkan satu penambahan Script dari awal, pengisian parameter, serta drag handle yang jelas. Seret badan node hanya memindahkan letak. Tool connection memberi kemampuan pada agent, sedangkan panah utama menentukan urutan proses. Perbesar kanvas saat mengisi field dan gunakan Fit to screen untuk arsitektur lengkap. Referensi resmi: https://docs.uipath.com/maestro-automate/automation-cloud/latest/user-guide/flow-canvas
+
+SLIDE 9 — Tiga alat baca agent
+Agent memilih alat berdasarkan pertanyaan. Tools hanya membaca data yang telah disiapkan, tidak memesan slot atau mengurangi stok. Tampilkan pembuatan subflow katalog, lalu ulangi pola untuk rekomendasi dan slot. Setelah dihubungkan sebagai resource, petakan input alat dari request tervalidasi. Dalam demo, buka detail execution untuk melihat alat yang benar-benar dipanggil. Jangan mengklaim ketiganya selalu dipanggil untuk setiap pesan. Referensi: https://docs.uipath.com/maestro-automate/automation-cloud/latest/user-guide/node-agent
+
+SLIDE 10 — Azure melalui koneksi UiPath
+Konfigurasi melalui Admin, AI Trust Layer, LLM configurations, product Agents, feature Design Evaluate and Deploy. Pada koneksi Azure, pilih Use credential asset dan asset BeautyClinic_AzureOpenAI. API version 2025-04-01-preview. Root mengamati Test configuration berhasil dan konfigurasi tersimpan Connected pada 1 Desember 2026. Pembacaan CLI mengonfirmasi Enabled, ValidConnection true, dan IsByo true. Bukti publik docs/uipath-azure-config-result.json. Ini bukti konfigurasi, bukan bukti seluruh Flow. Jangan tampilkan key, endpoint pribadi, atau identitas tenant. Referensi: https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/configuring-llms dan https://docs.uipath.com/integration-service/automation-cloud/latest/user-guide/uipath-microsoft-azureopenai-authentication
+
+SLIDE 11 — Manual trigger dan Run Debug
+Klik Manual trigger dan lihat Parameters. Nama input request harus sesuai kontrak. Jalankan generator input proyek ketika tanggal berubah. Klik Run Debug sekali dan tunggu proses. Buka Executions untuk menilai hasil, bukan hanya memeriksa bentuk kanvas. Pastikan result terbaca. Jika gagal atau berhenti pada node, tampilkan sebagai masalah yang perlu ditangani. Referensi resmi: https://docs.uipath.com/maestro-automate/automation-cloud/latest/user-guide/node-manual-trigger
+
+SLIDE 12 — Demonstrasi website
+Mulai dengan kulit kering, sudah punya pembersih, dan anggaran Rp200.000. Tunjukkan perbedaan tombol rekomendasi berbasis aturan dan chat melalui Flow. Buka jejak aktivitas untuk menghubungkan jawaban dengan eksekusi UiPath. Produk dan slot baru disimpan setelah user menekan konfirmasi. Tampilkan Reservasi Saya. Demo akun ini hanya untuk tugas besar dan bukan rancangan credential produksi. Halaman GitHub Pages terpisah dari integrasi lokal.
+
+SLIDE 13 — Aturan reservasi dan akses
+Agent membantu membaca jadwal tetapi tidak menjadi pemegang otoritas transaksi. Backend dan SQLite menentukan reservasi. Ketika pengguna menunggu jawaban, slot atau stok dapat berubah. Karena itu pemeriksaan saat konfirmasi penting. Jangan mengklaim semua skenario lulus tanpa laporan verifikasi terbaru. Data contoh harus dijaga agar tidak mengganggu demo kelompok lain.
+
+SLIDE 14 — Pembagian kerja tiga anggota
+Pembagian ini mengikuti source tutorial UiPath versi 5. Setiap anggota tetap perlu memahami keseluruhan arsitektur. Rekam bagian masing-masing dan simpan catatan perubahan agar kontribusinya dapat dijelaskan. Dua nama dan NIM belum diberikan pengguna, sehingga tetap menjadi kolom isian.
+
+SLIDE 15 — Hasil uji integrasi UiPath
+Konfigurasi Azure dibuktikan pada docs/uipath-azure-config-result.json. Pengujian HTTP website lokal sampai cloud pada 1 Desember 2026 pukul 22.28.24 WIB menghasilkan status Completed untuk produk dan slot. Bukti akhir: docs/uipath-website-final-result.json dan docs/uipath-verification.md. Produk mengembalikan p-moisture dan p-sunscreen, dengan penjelasan total Rp215.000 melebihi anggaran Rp200.000 sehingga merupakan alternatif. Slot mengembalikan 16 pilihan untuk 2 Desember 2026. Jumlah reservasi tidak berubah. Trace akhir pada docs/uipath-agent-trace-final-result.json mengonfirmasi tiga alat digunakan pada dua percakapan. Skenario produk memanggil get_catalog melalui Clinic_Read_Catalog dengan 10 produk katalog, lalu recommend_products melalui Clinic_Recommend_Products dengan dua kandidat dan ringkasan anggaran. Skenario slot memanggil get_available_slots melalui Clinic_Read_Slots dengan 16 slot. Semua hasil alat tidak kosong dan tepat sama dengan snapshot input tetap setelah pemetaan End.result ditetapkan secara eksplisit. Trace mencatat empat model run serta tiga panggilan alat dalam 44 span, bukan 44 panggilan model. Hasil ini tidak berarti ketiga alat selalu dipanggil pada setiap percakapan dan tidak membuktikan seluruh kemungkinan jawaban model atau transaksi pemesanan.
+
+SLIDE 16 — Batas prototipe
+Aplikasi mendukung pilihan dan konsultasi, bukan menggantikan tenaga klinis. Tidak ada pemrosesan foto kulit, persetujuan tindakan, pengiriman produk, maupun bukti pendapatan nyata. Ketersediaan model pada akun bukan bukti biaya nol atau penggunaan tanpa batas. Saat proyek dipindahkan ke tenant lain, credential connection dan mapping model harus dikonfigurasi kembali.
+
+SLIDE 17 — Rencana rekaman tutorial
+Video yang diminta menunjukkan proses pembuatan UiPath. Jangan hanya memutar presentasi atau mengimpor file final. Rekam satu adegan per berkas, tampilkan drag dan drop perlahan, lalu perbesar field yang sedang diisi. Potong bagian menunggu saat penyuntingan dan beri label bagian dipercepat. Narasi harus sesuai tindakan yang terlihat. Putar ulang MP4 dari awal sampai akhir sebelum dikumpulkan. Gunakan Word, TXT narasi, dan checklist v5 sebagai pegangan.
+
+SLIDE 18 — Berkas dan jadwal pengumpulan
+Paket mencakup website/backend, Flow utama, tiga subflow tool, lembar konfigurasi node, contoh input, panduan Azure, dan laporan pengujian yang tersedia. Jangan masukkan .env, .auth, folder runtime, .flow-debug, credential export, cache, atau database data pribadi. Waktu pengumpulan berasal dari instruksi dosen yang diberikan pengguna. Nama serta NIM dua anggota harus dilengkapi. Jangan menyatakan bahwa pengajuan judul sudah diterima tanpa bukti.

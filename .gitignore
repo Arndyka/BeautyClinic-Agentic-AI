@@ -19,3 +19,5 @@ docs/artifacts/*_draft*
 docs/artifacts/*.inspect.ndjson
 test-results/
 playwright-report/
+.flow-debug/
+.uipath/

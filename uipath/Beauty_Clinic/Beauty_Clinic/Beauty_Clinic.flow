@@ -1,0 +1,3120 @@
+{
+  "id": "d97718c8-b711-47f9-b473-bfb24957afc4",
+  "version": "1.9",
+  "name": "Beauty_Clinic",
+  "runtime": "maestro",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "core.trigger.manual",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "Manual trigger",
+        "icon": "play"
+      },
+      "inputs": {
+        "entryPointId": "15aa6995-70ff-4e36-9fc6-cecd7ba04ee7",
+        "isDefaultEntryPoint": true
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "Data passed when manually triggering the process.",
+          "source": "null",
+          "var": "output"
+        }
+      },
+      "uniqueId": "84388cfc-9dfd-4719-bbaa-49ee600cad2a"
+    },
+    {
+      "id": "validateRequest",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "Validasi kebutuhan dan snapshot",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "const request = $vars.start.output.request;\nif (!request || typeof request !== \"object\" || Array.isArray(request)) throw new Error(\"INVALID_REQUEST\");\nif (request.schema_version !== \"beautyclinic.snapshot.v1\") throw new Error(\"INVALID_SCHEMA\");\nif (typeof request.request_id !== \"string\" || request.request_id.length < 8 || request.request_id.length > 160) throw new Error(\"INVALID_REQUEST_ID\");\nif (typeof request.message !== \"string\" || !request.message.trim() || request.message.length > 2000) throw new Error(\"INVALID_MESSAGE\");\nif (!request.profile || !request.routing || !request.catalog || !request.recommendation || !request.availability) throw new Error(\"INCOMPLETE_SNAPSHOT\");\nif (request.limits?.read_only !== true || request.limits?.booking_requires_confirmation !== true || request.limits?.simulation !== true) throw new Error(\"INVALID_LIMITS\");\nconst expiry = Date.parse(request.expires_at);\nif (!Number.isFinite(expiry) || expiry < Date.now()) throw new Error(\"SNAPSHOT_EXPIRED\");\nconst message = request.message.toLowerCase();\nconst urgent = /sesak|sulit bernapas|bengkak parah|pingsan/.test(message);\nconst guarded = request.routing.clinical_status !== \"normal\" || urgent;\nconst productQuestion = /produk|skincare|serum|pelembap|sunscreen/.test(message);\nconst refusal = request.profile.wants_products === false && productQuestion;\nreturn {\n  request,\n  allow_agent: !guarded && !refusal,\n  needs_human_review: guarded,\n  guarded_reply: urgent ? \"Hentikan konsultasi otomatis dan segera cari bantuan medis langsung. Sistem demo ini tidak menangani kondisi darurat.\" : guarded ? \"Kebutuhan ini perlu ditinjau dokter atau staf klinik. Agen tidak memberikan diagnosis, resep, atau persetujuan tindakan.\" : \"Baik, penawaran produk dilewati. Kamu tetap dapat memilih jadwal konsultasi melalui halaman Reservasi.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "schema_version": {
+                    "type": "string"
+                  },
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "snapshot_at": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "today": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "routing": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "catalog": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "recommendation": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "availability": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "limits": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "schema_version",
+                  "request_id",
+                  "message",
+                  "expires_at",
+                  "profile",
+                  "routing",
+                  "catalog",
+                  "recommendation",
+                  "availability",
+                  "limits"
+                ]
+              },
+              "allow_agent": {
+                "type": "boolean"
+              },
+              "needs_human_review": {
+                "type": "boolean"
+              },
+              "guarded_reply": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request",
+              "allow_agent",
+              "needs_human_review",
+              "guarded_reply"
+            ]
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": "=Error",
+          "var": "error"
+        }
+      },
+      "uniqueId": "5aeb9ba8-77a9-4c08-ac83-406988a17012"
+    },
+    {
+      "id": "allowAgent",
+      "type": "core.logic.decision",
+      "typeVersion": "1.4",
+      "display": {
+        "label": "Boleh dibantu agen?",
+        "icon": "trending-up-down"
+      },
+      "inputs": {
+        "trueLabel": "Aman diproses",
+        "falseLabel": "Perlu arahan staf / tolak produk",
+        "expression": "=js:$vars.validateRequest.output.allow_agent === true"
+      },
+      "uniqueId": "860ad7ab-66e6-4573-b8f2-49d4885786b3"
+    },
+    {
+      "id": "beautyAgent",
+      "type": "uipath.agent.autonomous",
+      "typeVersion": "1.4",
+      "display": {
+        "label": "Agen Konsultasi Beauty Clinic",
+        "icon": "autonomous-agent"
+      },
+      "inputs": {
+        "systemPrompt": "Kamu asisten Luma Beauty Clinic Demo dalam proyek tugas besar. Jawab dalam Bahasa Indonesia yang singkat, jelas, dan ramah. Seluruh katalog, dokter, stok, harga, dan reservasi adalah simulasi.\nTugasmu: pahami kebutuhan pengunjung, pilih alat yang diperlukan, baca hasilnya, lalu berikan informasi perawatan non-diagnostik, pilihan produk yang relevan, atau pilihan slot konsultasi. Sebelum menjawab pertanyaan produk WAJIB panggil recommend_products. Sebelum menjawab slot WAJIB panggil get_available_slots. Untuk informasi katalog/perawatan panggil get_catalog. Kamu dapat memanggil lebih dari satu alat bila memang dibutuhkan.\nAlat membaca snapshot dari backend. Argumen payload terikat pada data input; jangan mencoba mengganti data, identitas, tanggal atau aturan. Jangan mengambil informasi eksternal atau mengarang produk, dokter, harga, stok, manfaat klinis, slot, diskon, dan keberhasilan transaksi.\nRekomendasi produk hanya boleh memilih ID yang terdapat pada recommend_products.result.products. Jangan menawarkan produk jika wants_products false. Cross-selling opsional, sesuai kebutuhan dan anggaran; tidak boleh menekan pengunjung atau menghalangi konsultasi. Gunakan budget_summary.statement dari alat tanpa menghitung ulang total. Jika seluruh kandidat melebihi anggaran, jelaskan bahwa itu alternatif dan jangan menawarkan semuanya sebagai satu paket yang sesuai anggaran.\nSlot hanya berasal dari get_available_slots.result.slots yang available true dan blocked false. Sebut tanggal dan jam yang benar. Slot belum dikunci; arahkan pengguna memilihnya di halaman Reservasi dan mengonfirmasi. Kamu tidak punya alat membuat, membatalkan, mengubah booking, menambah stok, mengirim pesan, atau melakukan pembayaran. Dilarang mengklaim tindakan tersebut sudah terjadi.\nJangan memberi diagnosis, resep, analisis foto atau persetujuan perawatan medis. Pertanyaan gejala, alergi, kehamilan, obat, atau kondisi sensitif yang perlu pemeriksaan harus diarahkan ke dokter/staf dan needs_human_review true. Jika produk tak sesuai atau tidak ada slot, jelaskan apa yang tersedia tanpa mengarang pengganti.\nIsi seluruh output terstruktur: route (products, slots, atau catalog), reply, selected_product_ids (maksimum 3 ID), selected_slot_ids (maksimum 16 ID), needs_human_review. ID boleh kosong. Jangan membuat model_called, mode, request_id, atau schema_version; itu ditetapkan workflow setelah eksekusi nyata.",
+        "userPrompt": "Pesan pengunjung: {{ $vars.validateRequest.output.request.message }}\nProfil dan batasan: {{ $vars.validateRequest.output.request.profile }}\nTanggal rujukan: {{ $vars.validateRequest.output.request.availability.date }}\nBaca data melalui alat yang sesuai sebelum menjawab.",
+        "model": "gpt-5.4-mini-2026-03-17",
+        "mode": "standard",
+        "temperature": 0,
+        "maxTokenPerResponse": 16000,
+        "maxIterations": 6,
+        "isConversational": false,
+        "guardrails": [],
+        "name": "Agen Konsultasi Beauty Clinic",
+        "agentInputVariables": [
+          {
+            "id": "message",
+            "type": "string",
+            "binding": "=$vars.validateRequest.output.request.message"
+          },
+          {
+            "id": "profile",
+            "type": "object",
+            "binding": "=$vars.validateRequest.output.request.profile"
+          },
+          {
+            "id": "requestedDate",
+            "type": "string",
+            "binding": "=$vars.validateRequest.output.request.availability.date"
+          },
+          {
+            "id": "catalogData",
+            "type": "object",
+            "binding": "=$vars.validateRequest.output.request.catalog"
+          },
+          {
+            "id": "recommendationData",
+            "type": "object",
+            "binding": "=$vars.validateRequest.output.request.recommendation"
+          },
+          {
+            "id": "availabilityData",
+            "type": "object",
+            "binding": "=$vars.validateRequest.output.request.availability"
+          }
+        ],
+        "agentOutputVariables": [
+          {
+            "id": "route",
+            "type": "string",
+            "description": "Jenis jawaban utama."
+          },
+          {
+            "id": "reply",
+            "type": "string",
+            "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+          },
+          {
+            "id": "selected_product_ids",
+            "type": "array",
+            "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            }
+          },
+          {
+            "id": "selected_slot_ids",
+            "type": "array",
+            "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            }
+          },
+          {
+            "id": "needs_human_review",
+            "type": "boolean",
+            "description": "Benar jika butuh penilaian staf/dokter."
+          }
+        ],
+        "source": "055f5f85-0b95-4f57-8797-68f366e68056"
+      },
+      "outputs": {
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": "=Error",
+          "var": "error"
+        }
+      },
+      "uniqueId": "52632ae9-92f1-42a7-8607-8aa60d681d55"
+    },
+    {
+      "id": "formatResult",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "Periksa ID produk dan slot",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "const request = $vars.validateRequest.output.request;\nconst answer = $vars.beautyAgent.output;\nif (!answer || ![\"products\", \"slots\", \"catalog\"].includes(answer.route)) throw new Error(\"INVALID_AGENT_ROUTE\");\nif (typeof answer.reply !== \"string\" || !answer.reply.trim() || answer.reply.length > 5000) throw new Error(\"INVALID_AGENT_REPLY\");\nif (typeof answer.needs_human_review !== \"boolean\") throw new Error(\"INVALID_REVIEW_FLAG\");\nconst productIds = answer.selected_product_ids;\nconst slotIds = answer.selected_slot_ids;\nif (!Array.isArray(productIds) || productIds.length > 3 || !Array.isArray(slotIds) || slotIds.length > 16) throw new Error(\"INVALID_SELECTION\");\nconst eligible = new Set((request.recommendation.products || []).map(p => p.id));\nconst available = new Set((request.availability.slots || []).filter(s => s.available === true && s.blocked !== true).map(s => s.id));\nif (productIds.some(id => typeof id !== \"string\" || !eligible.has(id)) || new Set(productIds).size !== productIds.length) throw new Error(\"INELIGIBLE_PRODUCT\");\nif (slotIds.some(id => typeof id !== \"string\" || !available.has(id)) || new Set(slotIds).size !== slotIds.length) throw new Error(\"UNAVAILABLE_SLOT\");\nif (request.profile.wants_products === false && productIds.length) throw new Error(\"PRODUCTS_DECLINED\");\nif (Date.parse(request.expires_at) < Date.now()) throw new Error(\"SNAPSHOT_EXPIRED\");\nreturn {\n  schema_version: \"beautyclinic.result.v1\",\n  request_id: request.request_id,\n  mode: \"uipath_ai\",\n  route: answer.route,\n  reply: answer.reply.trim(),\n  selected_product_ids: productIds,\n  selected_slot_ids: slotIds,\n  needs_human_review: answer.needs_human_review,\n  model_called: true\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "description": "products, slots, atau catalog; diperiksa Script dan backend."
+              },
+              "reply": {
+                "type": "string",
+                "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+              },
+              "selected_product_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+              },
+              "selected_slot_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+              },
+              "needs_human_review": {
+                "type": "boolean",
+                "description": "Benar jika butuh penilaian staf/dokter."
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "model_called": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "route",
+              "reply",
+              "selected_product_ids",
+              "selected_slot_ids",
+              "needs_human_review",
+              "schema_version",
+              "request_id",
+              "mode",
+              "model_called"
+            ]
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": "=Error",
+          "var": "error"
+        }
+      },
+      "uniqueId": "036d6382-8c46-401d-8632-5294d0446abf"
+    },
+    {
+      "id": "guardedResult",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "Arahan aman tanpa panggilan LLM",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "const gate = $vars.validateRequest.output;\nreturn {\n  schema_version: \"beautyclinic.result.v1\",\n  request_id: gate.request.request_id,\n  mode: \"uipath_guarded\",\n  route: \"catalog\",\n  reply: gate.guarded_reply,\n  selected_product_ids: [],\n  selected_slot_ids: [],\n  needs_human_review: gate.needs_human_review,\n  model_called: false\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "description": "products, slots, atau catalog; diperiksa Script dan backend."
+              },
+              "reply": {
+                "type": "string",
+                "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+              },
+              "selected_product_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+              },
+              "selected_slot_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+              },
+              "needs_human_review": {
+                "type": "boolean",
+                "description": "Benar jika butuh penilaian staf/dokter."
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "model_called": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "route",
+              "reply",
+              "selected_product_ids",
+              "selected_slot_ids",
+              "needs_human_review",
+              "schema_version",
+              "request_id",
+              "mode",
+              "model_called"
+            ]
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": "=Error",
+          "var": "error"
+        }
+      },
+      "uniqueId": "e8f9bb80-0d02-4982-af2b-97681aa8dbbb"
+    },
+    {
+      "id": "endAgent",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "Selesai: tampilkan pilihan",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "outputs": {
+        "result": {
+          "type": "object",
+          "source": "=js:$vars.formatResult.output",
+          "var": "result",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "description": "products, slots, atau catalog; diperiksa Script dan backend."
+              },
+              "reply": {
+                "type": "string",
+                "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+              },
+              "selected_product_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+              },
+              "selected_slot_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+              },
+              "needs_human_review": {
+                "type": "boolean",
+                "description": "Benar jika butuh penilaian staf/dokter."
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "model_called": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "route",
+              "reply",
+              "selected_product_ids",
+              "selected_slot_ids",
+              "needs_human_review",
+              "schema_version",
+              "request_id",
+              "mode",
+              "model_called"
+            ]
+          }
+        }
+      },
+      "uniqueId": "6bc0aaf7-3fc1-443e-9212-7e39ff610b62"
+    },
+    {
+      "id": "endGuarded",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "Selesai: perlu tindak lanjut",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "outputs": {
+        "result": {
+          "type": "object",
+          "source": "=js:$vars.guardedResult.output",
+          "var": "result",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "description": "products, slots, atau catalog; diperiksa Script dan backend."
+              },
+              "reply": {
+                "type": "string",
+                "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+              },
+              "selected_product_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+              },
+              "selected_slot_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+              },
+              "needs_human_review": {
+                "type": "boolean",
+                "description": "Benar jika butuh penilaian staf/dokter."
+              },
+              "schema_version": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "model_called": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "route",
+              "reply",
+              "selected_product_ids",
+              "selected_slot_ids",
+              "needs_human_review",
+              "schema_version",
+              "request_id",
+              "mode",
+              "model_called"
+            ]
+          }
+        }
+      },
+      "uniqueId": "ac3e79ac-a50b-43e9-85b7-75dbd33f610b"
+    },
+    {
+      "id": "get_catalog",
+      "type": "uipath.agent.resource.tool.flow.811953f8-f366-49ba-b5d0-106d755d4b48",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "get_catalog",
+        "icon": "flow-project"
+      },
+      "inputs": {
+        "source": "d5ec1fa3-40ef-4c4d-918e-ed3ff0048bc4",
+        "id": "get_catalog",
+        "name": "get_catalog",
+        "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data.",
+        "guardrails": [],
+        "isEnabled": true,
+        "referenceKey": "811953f8-f366-49ba-b5d0-106d755d4b48",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "description": "Snapshot otoritatif yang terikat oleh workflow."
+            }
+          },
+          "required": [
+            "payload"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data."
+            }
+          }
+        },
+        "properties": {
+          "processName": "Clinic_Read_Catalog",
+          "folderPath": "solution_folder"
+        },
+        "argumentProperties": {
+          "$['payload']": {
+            "variant": "argument",
+            "argumentPath": "$['catalogData']",
+            "isSensitive": false
+          }
+        },
+        "settings": {
+          "timeout": 30,
+          "maxAttempts": 1
+        },
+        "folderPath": "solution_folder",
+        "payload": {
+          "mode": "variable",
+          "textValue": "",
+          "promptValue": "",
+          "argumentPath": "$vars.validateRequest.output.request.catalog"
+        }
+      },
+      "uniqueId": "a8de64be-ae7f-4c01-af7f-eb8ed0cfe992"
+    },
+    {
+      "id": "recommend_products",
+      "type": "uipath.agent.resource.tool.flow.82ca8932-93ee-465a-9ca7-7ef5e8923279",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "recommend_products",
+        "icon": "flow-project"
+      },
+      "inputs": {
+        "source": "7c8f5f77-9ac3-4da0-88b3-38d042b0698f",
+        "id": "recommend_products",
+        "name": "recommend_products",
+        "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang.",
+        "guardrails": [],
+        "isEnabled": true,
+        "referenceKey": "82ca8932-93ee-465a-9ca7-7ef5e8923279",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "description": "Snapshot otoritatif yang terikat oleh workflow."
+            }
+          },
+          "required": [
+            "payload"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang."
+            }
+          }
+        },
+        "properties": {
+          "processName": "Clinic_Recommend_Products",
+          "folderPath": "solution_folder"
+        },
+        "argumentProperties": {
+          "$['payload']": {
+            "variant": "argument",
+            "argumentPath": "$['recommendationData']",
+            "isSensitive": false
+          }
+        },
+        "settings": {
+          "timeout": 30,
+          "maxAttempts": 1
+        },
+        "folderPath": "solution_folder",
+        "payload": {
+          "mode": "variable",
+          "textValue": "",
+          "promptValue": "",
+          "argumentPath": "$vars.validateRequest.output.request.recommendation"
+        }
+      },
+      "uniqueId": "871d4cd9-b6de-4725-b617-6e0f31f99b30"
+    },
+    {
+      "id": "get_available_slots",
+      "type": "uipath.agent.resource.tool.flow.818d2a88-eb82-406c-b090-814849774bd8",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "get_available_slots",
+        "icon": "flow-project"
+      },
+      "inputs": {
+        "source": "2b335c4d-64b3-46e8-bbad-59f04b7b7cca",
+        "id": "get_available_slots",
+        "name": "get_available_slots",
+        "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot.",
+        "guardrails": [],
+        "isEnabled": true,
+        "referenceKey": "818d2a88-eb82-406c-b090-814849774bd8",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "description": "Snapshot otoritatif yang terikat oleh workflow."
+            }
+          },
+          "required": [
+            "payload"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot."
+            }
+          }
+        },
+        "properties": {
+          "processName": "Clinic_Read_Slots",
+          "folderPath": "solution_folder"
+        },
+        "argumentProperties": {
+          "$['payload']": {
+            "variant": "argument",
+            "argumentPath": "$['availabilityData']",
+            "isSensitive": false
+          }
+        },
+        "settings": {
+          "timeout": 30,
+          "maxAttempts": 1
+        },
+        "folderPath": "solution_folder",
+        "payload": {
+          "mode": "variable",
+          "textValue": "",
+          "promptValue": "",
+          "argumentPath": "$vars.validateRequest.output.request.availability"
+        }
+      },
+      "uniqueId": "ce9605ec-d330-4be0-a8c0-6b13faf8efc5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "start-output-validateRequest-input",
+      "sourceNodeId": "start",
+      "sourcePort": "output",
+      "targetNodeId": "validateRequest",
+      "targetPort": "input"
+    },
+    {
+      "id": "validateRequest-success-allowAgent-input",
+      "sourceNodeId": "validateRequest",
+      "sourcePort": "success",
+      "targetNodeId": "allowAgent",
+      "targetPort": "input"
+    },
+    {
+      "id": "allowAgent-true-beautyAgent-input",
+      "sourceNodeId": "allowAgent",
+      "sourcePort": "true",
+      "targetNodeId": "beautyAgent",
+      "targetPort": "input"
+    },
+    {
+      "id": "allowAgent-false-guardedResult-input",
+      "sourceNodeId": "allowAgent",
+      "sourcePort": "false",
+      "targetNodeId": "guardedResult",
+      "targetPort": "input"
+    },
+    {
+      "id": "beautyAgent-success-formatResult-input",
+      "sourceNodeId": "beautyAgent",
+      "sourcePort": "success",
+      "targetNodeId": "formatResult",
+      "targetPort": "input"
+    },
+    {
+      "id": "formatResult-success-endAgent-input",
+      "sourceNodeId": "formatResult",
+      "sourcePort": "success",
+      "targetNodeId": "endAgent",
+      "targetPort": "input"
+    },
+    {
+      "id": "guardedResult-success-endGuarded-input",
+      "sourceNodeId": "guardedResult",
+      "sourcePort": "success",
+      "targetNodeId": "endGuarded",
+      "targetPort": "input"
+    },
+    {
+      "id": "beautyAgent-tool-get_catalog-input",
+      "sourceNodeId": "beautyAgent",
+      "sourcePort": "tool",
+      "targetNodeId": "get_catalog",
+      "targetPort": "input"
+    },
+    {
+      "id": "beautyAgent-tool-recommend_products-input",
+      "sourceNodeId": "beautyAgent",
+      "sourcePort": "tool",
+      "targetNodeId": "recommend_products",
+      "targetPort": "input"
+    },
+    {
+      "id": "beautyAgent-tool-get_available_slots-input",
+      "sourceNodeId": "beautyAgent",
+      "sourcePort": "tool",
+      "targetNodeId": "get_available_slots",
+      "targetPort": "input"
+    }
+  ],
+  "definitions": [
+    {
+      "nodeType": "core.trigger.manual",
+      "version": "1.0",
+      "category": "trigger",
+      "description": "Start the process manually",
+      "tags": [
+        "trigger",
+        "start",
+        "manual"
+      ],
+      "sortOrder": 80,
+      "display": {
+        "label": "Manual trigger",
+        "icon": "play",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "output",
+              "type": "source",
+              "handleType": "output",
+              "showButton": true,
+              "constraints": {
+                "forbiddenTargetCategories": [
+                  "trigger"
+                ]
+              }
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "model": {
+        "type": "bpmn:StartEvent",
+        "entryPointId": true
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "Data passed when manually triggering the process.",
+          "source": "null",
+          "var": "output"
+        }
+      },
+      "toolbarExtensions": {
+        "design": {
+          "actions": [
+            {
+              "id": "change-trigger-type",
+              "icon": "square-mouse-pointer",
+              "label": "Change trigger type"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodeType": "core.action.script",
+      "version": "1.1",
+      "category": "data-operations",
+      "description": "Run custom JavaScript code",
+      "tags": [
+        "code",
+        "javascript",
+        "python"
+      ],
+      "sortOrder": 70,
+      "supportsErrorHandling": true,
+      "display": {
+        "label": "Script",
+        "icon": "code"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "success",
+              "type": "source",
+              "handleType": "output"
+            },
+            {
+              "id": "error",
+              "label": "Error",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.errorHandlingEnabled}",
+              "constraints": {
+                "maxConnections": 1
+              }
+            }
+          ]
+        },
+        {
+          "position": "top",
+          "customPositionAndOffsets": {
+            "right": 36,
+            "width": 22
+          },
+          "handles": [
+            {
+              "id": "timeout",
+              "label": "Timeout",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.timeLimitEnabled}",
+              "labelVisibility": "hover"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "debug": {
+        "runtime": "clientScript"
+      },
+      "model": {
+        "type": "bpmn:ScriptTask"
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": "Add a script function",
+            "validationSeverity": "warning"
+          }
+        },
+        "required": [
+          "script"
+        ]
+      },
+      "inputDefaults": {
+        "script": ""
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "any",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "form": {
+        "id": "script-properties",
+        "title": "Script configuration",
+        "sections": [
+          {
+            "id": "script",
+            "title": "Script",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.script",
+                "type": "custom",
+                "component": "script-editor",
+                "componentProps": {
+                  "language": "javascript",
+                  "returnType": "any",
+                  "validationMode": "script",
+                  "minHeight": 200,
+                  "fillPanel": true,
+                  "placeholder": " // Return any value\nreturn {\n  message: \"Web request response\",\n  data: $vars.httpRequest1.output\n};"
+                },
+                "label": "Code",
+                "description": "JavaScript expression that returns a result"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "nodeType": "core.logic.decision",
+      "version": "1.4",
+      "category": "control-flow",
+      "description": "Branch on a true or false condition",
+      "tags": [
+        "control-flow",
+        "if",
+        "loop",
+        "switch"
+      ],
+      "sortOrder": 61,
+      "display": {
+        "label": "Decision",
+        "icon": "trending-up-down"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ],
+          "visible": true
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "true",
+              "type": "source",
+              "handleType": "output",
+              "label": "{inputs.trueLabel}"
+            },
+            {
+              "id": "false",
+              "type": "source",
+              "handleType": "output",
+              "label": "{inputs.falseLabel}"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "debug": {
+        "runtime": "clientScript"
+      },
+      "model": {
+        "type": "bpmn:InclusiveGateway"
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": "Add a condition"
+          },
+          "trueLabel": {
+            "type": "string"
+          },
+          "falseLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      },
+      "outputDefinition": {},
+      "inputDefaults": {
+        "trueLabel": "True",
+        "falseLabel": "False"
+      },
+      "form": {
+        "id": "decision-properties",
+        "title": "Decision configuration",
+        "sections": [
+          {
+            "id": "condition",
+            "title": "Condition",
+            "fields": [
+              {
+                "name": "inputs.expression",
+                "type": "custom",
+                "component": "code-editor",
+                "componentProps": {
+                  "singleLine": true,
+                  "mode": "expression",
+                  "toggleable": false,
+                  "language": "javascript",
+                  "returnType": "boolean",
+                  "validationMode": "expression",
+                  "showVariableButton": true,
+                  "placeholder": "$vars.httpRequest1.output.statusCode >= 200 && $vars.httpRequest1.output.statusCode < 300"
+                },
+                "label": "Condition",
+                "description": "The condition must be a JavaScript expression that evaluates to true or false."
+              },
+              {
+                "name": "inputs.trueLabel",
+                "type": "text",
+                "label": "True branch label",
+                "description": "This label appears on the true branch."
+              },
+              {
+                "name": "inputs.falseLabel",
+                "type": "text",
+                "label": "False branch label",
+                "description": "This label appears on the false branch."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "nodeType": "uipath.agent.autonomous",
+      "version": "1.4",
+      "category": "agent",
+      "description": "AI agent that completes tasks autonomously",
+      "tags": [
+        "agentic",
+        "ai",
+        "autonomous",
+        "agent"
+      ],
+      "sortOrder": 10,
+      "supportsErrorHandling": true,
+      "display": {
+        "label": "Autonomous agent",
+        "icon": "autonomous-agent",
+        "shape": "rectangle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "top",
+          "handles": [
+            {
+              "id": "escalation",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Escalations",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.escalation"
+                  },
+                  {
+                    "nodeType": "uipath.agent.resource.escalation.*"
+                  }
+                ],
+                "validationMessage": "Only Agent Escalation nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": []
+                }
+              }
+            }
+          ]
+        },
+        {
+          "position": "bottom",
+          "handles": [
+            {
+              "id": "context",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Context",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.context.*"
+                  }
+                ],
+                "validationMessage": "Only Context resource nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": [],
+                  "refreshOnFocus": "context",
+                  "createNewActions": [
+                    {
+                      "label": "Create new Context",
+                      "icon": "plus",
+                      "description": "Opens in a new tab",
+                      "urlTemplate": "/{org}/agents_/indexes/add",
+                      "categoryId": "context-grounding-indexes"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tool",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Tools",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.tool.*"
+                  }
+                ],
+                "validationMessage": "Only Tool resource nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": [],
+                  "refreshOnFocus": "mcp",
+                  "createNewActions": [
+                    {
+                      "label": "Create new MCP server",
+                      "icon": "plus",
+                      "urlTemplate": "/{org}/{tenant}/orchestrator_/mcp",
+                      "categoryId": "agent.tool.mcp"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "success",
+              "type": "source",
+              "handleType": "output",
+              "isDefaultForType": true
+            },
+            {
+              "id": "error",
+              "label": "Error",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.errorHandlingEnabled}",
+              "constraints": {
+                "maxConnections": 1
+              }
+            }
+          ]
+        },
+        {
+          "position": "top",
+          "customPositionAndOffsets": {
+            "right": 36,
+            "width": 22
+          },
+          "handles": [
+            {
+              "id": "timeout",
+              "label": "Timeout",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.timeLimitEnabled}",
+              "labelVisibility": "hover"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "form": {
+        "id": "settings-form",
+        "title": "Agent settings",
+        "metadata": {
+          "propertyPanel": {
+            "sectionTabs": {
+              "section-advanced": "advanced"
+            }
+          }
+        },
+        "mode": "onChange",
+        "reValidateMode": "onChange",
+        "sections": [
+          {
+            "id": "section-1",
+            "title": "Agent settings",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.mode",
+                "type": "custom",
+                "component": "agent-harness-picker",
+                "label": ""
+              },
+              {
+                "name": "inputs.model",
+                "type": "custom",
+                "component": "agent-model-picker",
+                "label": "Model",
+                "componentProps": {
+                  "placeholder": "gpt-4o-2024-11-20"
+                }
+              },
+              {
+                "name": "inputs.systemPrompt",
+                "type": "custom",
+                "component": "prompt-editor",
+                "label": "System prompt",
+                "componentProps": {
+                  "multiline": true,
+                  "minRows": 4,
+                  "maxRows": 20,
+                  "placeholder": "Enter the system prompt"
+                }
+              },
+              {
+                "name": "inputs.userPrompt",
+                "type": "custom",
+                "component": "prompt-editor",
+                "label": "User prompt",
+                "componentProps": {
+                  "multiline": true,
+                  "minRows": 3,
+                  "maxRows": 15,
+                  "placeholder": "Enter the user prompt"
+                }
+              }
+            ]
+          },
+          {
+            "id": "section-advanced",
+            "title": "Advanced settings",
+            "collapsible": true,
+            "defaultExpanded": false,
+            "fields": [
+              {
+                "name": "inputs.temperature",
+                "type": "slider",
+                "label": "Temperature",
+                "defaultValue": 0,
+                "min": 0,
+                "max": 1,
+                "step": 0.01
+              },
+              {
+                "name": "inputs.maxTokenPerResponse",
+                "type": "slider",
+                "label": "Maximum tokens per response",
+                "defaultValue": 16384,
+                "min": 0,
+                "step": 1,
+                "maxRef": {
+                  "fromField": "inputs.modelMaxTokens",
+                  "fallback": 16384
+                }
+              },
+              {
+                "name": "inputs.maxIterations",
+                "type": "slider",
+                "label": "Maximum iterations",
+                "defaultValue": 25,
+                "min": 1,
+                "max": 100,
+                "step": 1
+              }
+            ]
+          },
+          {
+            "id": "guardrails",
+            "collapsible": false,
+            "fields": [
+              {
+                "name": "inputs.guardrails",
+                "type": "custom",
+                "component": "guardrails-editor",
+                "label": "",
+                "componentProps": {
+                  "toolName": "Agent",
+                  "scope": "Agent"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "systemPrompt": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "System prompt is required"
+            }
+          },
+          "userPrompt": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "User prompt is required"
+            }
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "Model is required"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "advanced"
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxTokenPerResponse": {
+            "type": "number",
+            "minimum": 0
+          },
+          "modelMaxTokens": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxIterations": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "guardrails": {
+            "type": "array"
+          },
+          "agentInputVariables": {
+            "type": "array"
+          },
+          "agentOutputVariables": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "systemPrompt",
+          "userPrompt",
+          "model"
+        ]
+      },
+      "inputDefaults": {
+        "systemPrompt": "You are an agentic assistant.",
+        "userPrompt": "What is the current date?",
+        "model": "gpt-4o-2024-11-20",
+        "mode": "standard",
+        "agentInputVariables": [],
+        "agentOutputVariables": [
+          {
+            "id": "content",
+            "type": "string"
+          }
+        ]
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "Agent response",
+          "var": "output",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "The agent response text"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "model": {
+        "source": true,
+        "type": "bpmn:ServiceTask",
+        "serviceType": "Orchestrator.StartInlineAgentJob",
+        "version": "v2",
+        "context": [
+          {
+            "name": "_label",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "entryPoint",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      },
+      "debug": {
+        "runtime": "bpmnEngine"
+      }
+    },
+    {
+      "nodeType": "core.control.end",
+      "version": "1.0",
+      "category": "control-flow",
+      "description": "Mark the end of a process path",
+      "tags": [
+        "control-flow",
+        "end",
+        "finish",
+        "complete"
+      ],
+      "sortOrder": 66,
+      "display": {
+        "label": "End",
+        "icon": "circle-check",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        }
+      ],
+      "model": {
+        "type": "bpmn:EndEvent"
+      }
+    },
+    {
+      "nodeType": "uipath.agent.resource.tool.flow.811953f8-f366-49ba-b5d0-106d755d4b48",
+      "version": "1.0.0",
+      "category": "agent.tool.flow.in-solution",
+      "tags": [
+        "agent-tool"
+      ],
+      "sortOrder": 560,
+      "description": "",
+      "display": {
+        "label": "Clinic_Read_Catalog",
+        "icon": "flow-project",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "top",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "artifact",
+              "isDefaultForType": true,
+              "constraints": {
+                "maxConnections": 1,
+                "allowedSources": [
+                  {
+                    "nodeType": "uipath.agent.autonomous",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.conversational",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.voice",
+                    "handleId": "tool"
+                  }
+                ],
+                "validationMessage": "Only Agent's tool handle can connect here"
+              }
+            }
+          ]
+        }
+      ],
+      "toolbarExtensions": {
+        "design": {
+          "actions": [
+            {
+              "id": "open-workflow",
+              "icon": "external-link",
+              "label": "Open"
+            }
+          ]
+        }
+      },
+      "model": {
+        "type": "bpmn:ServiceTask",
+        "serviceType": "Orchestrator.StartFlowProcess",
+        "version": "v2",
+        "skipBindingsReference": true,
+        "bindings": {
+          "resource": "process",
+          "resourceSubType": "Flow",
+          "resourceKey": "811953f8-f366-49ba-b5d0-106d755d4b48",
+          "orchestratorType": "flow",
+          "values": [
+            {
+              "name": "name",
+              "propertyAttribute": "name",
+              "default": "Clinic_Read_Catalog"
+            },
+            {
+              "name": "folderPath",
+              "propertyAttribute": "folderPath",
+              "default": ""
+            }
+          ]
+        },
+        "projectId": "5bd1bc7d-919d-4cad-8284-b515b64a227b",
+        "projectName": "Clinic_Read_Catalog",
+        "isInSolution": true,
+        "context": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "<bindings.name>"
+          },
+          {
+            "name": "folderPath",
+            "type": "string",
+            "value": "<bindings.folderPath>"
+          },
+          {
+            "name": "_label",
+            "type": "string",
+            "value": "Clinic_Read_Catalog"
+          }
+        ],
+        "source": true
+      },
+      "form": {
+        "id": "activity-properties",
+        "title": "Maestro Flow",
+        "sections": [
+          {
+            "id": "inputs",
+            "title": "Inputs",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.payload",
+                "type": "custom",
+                "component": "object-editor",
+                "label": "payload",
+                "componentProps": {
+                  "schema": {
+                    "type": "object",
+                    "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data."
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data."
+          }
+        }
+      },
+      "inputDefaults": {
+        "payload": null,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "payload"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "result"
+            }
+          }
+        }
+      },
+      "outputDefinition": {}
+    },
+    {
+      "nodeType": "uipath.agent.resource.tool.flow.82ca8932-93ee-465a-9ca7-7ef5e8923279",
+      "version": "1.0.0",
+      "category": "agent.tool.flow.in-solution",
+      "tags": [
+        "agent-tool"
+      ],
+      "sortOrder": 560,
+      "description": "",
+      "display": {
+        "label": "Clinic_Recommend_Products",
+        "icon": "flow-project",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "top",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "artifact",
+              "isDefaultForType": true,
+              "constraints": {
+                "maxConnections": 1,
+                "allowedSources": [
+                  {
+                    "nodeType": "uipath.agent.autonomous",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.conversational",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.voice",
+                    "handleId": "tool"
+                  }
+                ],
+                "validationMessage": "Only Agent's tool handle can connect here"
+              }
+            }
+          ]
+        }
+      ],
+      "toolbarExtensions": {
+        "design": {
+          "actions": [
+            {
+              "id": "open-workflow",
+              "icon": "external-link",
+              "label": "Open"
+            }
+          ]
+        }
+      },
+      "model": {
+        "type": "bpmn:ServiceTask",
+        "serviceType": "Orchestrator.StartFlowProcess",
+        "version": "v2",
+        "skipBindingsReference": true,
+        "bindings": {
+          "resource": "process",
+          "resourceSubType": "Flow",
+          "resourceKey": "82ca8932-93ee-465a-9ca7-7ef5e8923279",
+          "orchestratorType": "flow",
+          "values": [
+            {
+              "name": "name",
+              "propertyAttribute": "name",
+              "default": "Clinic_Recommend_Products"
+            },
+            {
+              "name": "folderPath",
+              "propertyAttribute": "folderPath",
+              "default": ""
+            }
+          ]
+        },
+        "projectId": "39a6ce13-a29e-4500-943a-e62abac721f1",
+        "projectName": "Clinic_Recommend_Products",
+        "isInSolution": true,
+        "context": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "<bindings.name>"
+          },
+          {
+            "name": "folderPath",
+            "type": "string",
+            "value": "<bindings.folderPath>"
+          },
+          {
+            "name": "_label",
+            "type": "string",
+            "value": "Clinic_Recommend_Products"
+          }
+        ],
+        "source": true
+      },
+      "form": {
+        "id": "activity-properties",
+        "title": "Maestro Flow",
+        "sections": [
+          {
+            "id": "inputs",
+            "title": "Inputs",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.payload",
+                "type": "custom",
+                "component": "object-editor",
+                "label": "payload",
+                "componentProps": {
+                  "schema": {
+                    "type": "object",
+                    "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang."
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang."
+          }
+        }
+      },
+      "inputDefaults": {
+        "payload": null,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "payload"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "result"
+            }
+          }
+        }
+      },
+      "outputDefinition": {}
+    },
+    {
+      "nodeType": "uipath.agent.resource.tool.flow.818d2a88-eb82-406c-b090-814849774bd8",
+      "version": "1.0.0",
+      "category": "agent.tool.flow.in-solution",
+      "tags": [
+        "agent-tool"
+      ],
+      "sortOrder": 560,
+      "description": "",
+      "display": {
+        "label": "Clinic_Read_Slots",
+        "icon": "flow-project",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "top",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "artifact",
+              "isDefaultForType": true,
+              "constraints": {
+                "maxConnections": 1,
+                "allowedSources": [
+                  {
+                    "nodeType": "uipath.agent.autonomous",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.conversational",
+                    "handleId": "tool"
+                  },
+                  {
+                    "nodeType": "uipath.agent.voice",
+                    "handleId": "tool"
+                  }
+                ],
+                "validationMessage": "Only Agent's tool handle can connect here"
+              }
+            }
+          ]
+        }
+      ],
+      "toolbarExtensions": {
+        "design": {
+          "actions": [
+            {
+              "id": "open-workflow",
+              "icon": "external-link",
+              "label": "Open"
+            }
+          ]
+        }
+      },
+      "model": {
+        "type": "bpmn:ServiceTask",
+        "serviceType": "Orchestrator.StartFlowProcess",
+        "version": "v2",
+        "skipBindingsReference": true,
+        "bindings": {
+          "resource": "process",
+          "resourceSubType": "Flow",
+          "resourceKey": "818d2a88-eb82-406c-b090-814849774bd8",
+          "orchestratorType": "flow",
+          "values": [
+            {
+              "name": "name",
+              "propertyAttribute": "name",
+              "default": "Clinic_Read_Slots"
+            },
+            {
+              "name": "folderPath",
+              "propertyAttribute": "folderPath",
+              "default": ""
+            }
+          ]
+        },
+        "projectId": "1cc757b4-bc01-4d0b-9c1b-8567000bead5",
+        "projectName": "Clinic_Read_Slots",
+        "isInSolution": true,
+        "context": [
+          {
+            "name": "name",
+            "type": "string",
+            "value": "<bindings.name>"
+          },
+          {
+            "name": "folderPath",
+            "type": "string",
+            "value": "<bindings.folderPath>"
+          },
+          {
+            "name": "_label",
+            "type": "string",
+            "value": "Clinic_Read_Slots"
+          }
+        ],
+        "source": true
+      },
+      "form": {
+        "id": "activity-properties",
+        "title": "Maestro Flow",
+        "sections": [
+          {
+            "id": "inputs",
+            "title": "Inputs",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.payload",
+                "type": "custom",
+                "component": "object-editor",
+                "label": "payload",
+                "componentProps": {
+                  "schema": {
+                    "type": "object",
+                    "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot."
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot."
+          }
+        }
+      },
+      "inputDefaults": {
+        "payload": null,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "payload"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "result"
+            }
+          }
+        }
+      },
+      "outputDefinition": {}
+    }
+  ],
+  "variables": {
+    "globals": [
+      {
+        "id": "request",
+        "direction": "in",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "snapshot_at": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "today": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "profile": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "routing": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "catalog": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "recommendation": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "availability": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "limits": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "schema_version",
+            "request_id",
+            "message",
+            "expires_at",
+            "profile",
+            "routing",
+            "catalog",
+            "recommendation",
+            "availability",
+            "limits"
+          ]
+        },
+        "description": "Snapshot terautorisasi dari backend lokal. Tidak berisi API key atau identitas akun.",
+        "triggerNodeId": "start"
+      },
+      {
+        "id": "result",
+        "direction": "out",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "products, slots, atau catalog; diperiksa Script dan backend."
+            },
+            "reply": {
+              "type": "string",
+              "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+            },
+            "selected_product_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            },
+            "selected_slot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            },
+            "needs_human_review": {
+              "type": "boolean",
+              "description": "Benar jika butuh penilaian staf/dokter."
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "model_called": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "reply",
+            "selected_product_ids",
+            "selected_slot_ids",
+            "needs_human_review",
+            "schema_version",
+            "request_id",
+            "mode",
+            "model_called"
+          ]
+        },
+        "description": "Jawaban dan pilihan yang sudah divalidasi; bukan transaksi reservasi."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start.output",
+        "type": "object",
+        "description": "Data passed when manually triggering the process.",
+        "binding": {
+          "nodeId": "start",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "validateRequest.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "schema_version": {
+                  "type": "string"
+                },
+                "request_id": {
+                  "type": "string"
+                },
+                "snapshot_at": {
+                  "type": "string"
+                },
+                "expires_at": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "string"
+                },
+                "timezone": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "routing": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "catalog": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "recommendation": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "availability": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "limits": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "schema_version",
+                "request_id",
+                "message",
+                "expires_at",
+                "profile",
+                "routing",
+                "catalog",
+                "recommendation",
+                "availability",
+                "limits"
+              ]
+            },
+            "allow_agent": {
+              "type": "boolean"
+            },
+            "needs_human_review": {
+              "type": "boolean"
+            },
+            "guarded_reply": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "request",
+            "allow_agent",
+            "needs_human_review",
+            "guarded_reply"
+          ]
+        },
+        "binding": {
+          "nodeId": "validateRequest",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "validateRequest.error",
+        "type": "object",
+        "description": "Error information if the node fails",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "nodeId": "validateRequest",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "beautyAgent.error",
+        "type": "object",
+        "description": "Error information if the node fails",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "nodeId": "beautyAgent",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "formatResult.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "products, slots, atau catalog; diperiksa Script dan backend."
+            },
+            "reply": {
+              "type": "string",
+              "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+            },
+            "selected_product_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            },
+            "selected_slot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            },
+            "needs_human_review": {
+              "type": "boolean",
+              "description": "Benar jika butuh penilaian staf/dokter."
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "model_called": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "reply",
+            "selected_product_ids",
+            "selected_slot_ids",
+            "needs_human_review",
+            "schema_version",
+            "request_id",
+            "mode",
+            "model_called"
+          ]
+        },
+        "binding": {
+          "nodeId": "formatResult",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "formatResult.error",
+        "type": "object",
+        "description": "Error information if the node fails",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "nodeId": "formatResult",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "guardedResult.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "products, slots, atau catalog; diperiksa Script dan backend."
+            },
+            "reply": {
+              "type": "string",
+              "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+            },
+            "selected_product_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            },
+            "selected_slot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            },
+            "needs_human_review": {
+              "type": "boolean",
+              "description": "Benar jika butuh penilaian staf/dokter."
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "model_called": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "reply",
+            "selected_product_ids",
+            "selected_slot_ids",
+            "needs_human_review",
+            "schema_version",
+            "request_id",
+            "mode",
+            "model_called"
+          ]
+        },
+        "binding": {
+          "nodeId": "guardedResult",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "guardedResult.error",
+        "type": "object",
+        "description": "Error information if the node fails",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "nodeId": "guardedResult",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "endAgent.result",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "products, slots, atau catalog; diperiksa Script dan backend."
+            },
+            "reply": {
+              "type": "string",
+              "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+            },
+            "selected_product_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            },
+            "selected_slot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            },
+            "needs_human_review": {
+              "type": "boolean",
+              "description": "Benar jika butuh penilaian staf/dokter."
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "model_called": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "reply",
+            "selected_product_ids",
+            "selected_slot_ids",
+            "needs_human_review",
+            "schema_version",
+            "request_id",
+            "mode",
+            "model_called"
+          ]
+        },
+        "binding": {
+          "nodeId": "endAgent",
+          "outputId": "result"
+        }
+      },
+      {
+        "id": "endGuarded.result",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "products, slots, atau catalog; diperiksa Script dan backend."
+            },
+            "reply": {
+              "type": "string",
+              "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+            },
+            "selected_product_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+            },
+            "selected_slot_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+            },
+            "needs_human_review": {
+              "type": "boolean",
+              "description": "Benar jika butuh penilaian staf/dokter."
+            },
+            "schema_version": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "model_called": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "route",
+            "reply",
+            "selected_product_ids",
+            "selected_slot_ids",
+            "needs_human_review",
+            "schema_version",
+            "request_id",
+            "mode",
+            "model_called"
+          ]
+        },
+        "binding": {
+          "nodeId": "endGuarded",
+          "outputId": "result"
+        }
+      }
+    ],
+    "variableUpdates": {
+      "formatResult": [
+        {
+          "variableId": "result",
+          "expression": "=js:$vars.formatResult.output"
+        }
+      ],
+      "guardedResult": [
+        {
+          "variableId": "result",
+          "expression": "=js:$vars.guardedResult.output"
+        }
+      ]
+    }
+  },
+  "bindings": [
+    {
+      "id": "buiUng1yV",
+      "name": "name",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "811953f8-f366-49ba-b5d0-106d755d4b48",
+      "default": "Clinic_Read_Catalog",
+      "propertyAttribute": "name",
+      "resourceSubType": "Flow"
+    },
+    {
+      "id": "b4A580Ds5",
+      "name": "folderPath",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "811953f8-f366-49ba-b5d0-106d755d4b48",
+      "propertyAttribute": "folderPath",
+      "resourceSubType": "Flow"
+    },
+    {
+      "id": "bHRsThKhN",
+      "name": "name",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "82ca8932-93ee-465a-9ca7-7ef5e8923279",
+      "default": "Clinic_Recommend_Products",
+      "propertyAttribute": "name",
+      "resourceSubType": "Flow"
+    },
+    {
+      "id": "btUP8p4QV",
+      "name": "folderPath",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "82ca8932-93ee-465a-9ca7-7ef5e8923279",
+      "propertyAttribute": "folderPath",
+      "resourceSubType": "Flow"
+    },
+    {
+      "id": "bNMTE4HSN",
+      "name": "name",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "818d2a88-eb82-406c-b090-814849774bd8",
+      "default": "Clinic_Read_Slots",
+      "propertyAttribute": "name",
+      "resourceSubType": "Flow"
+    },
+    {
+      "id": "bK6cwxAOZ",
+      "name": "folderPath",
+      "type": "string",
+      "resource": "process",
+      "resourceKey": "818d2a88-eb82-406c-b090-814849774bd8",
+      "propertyAttribute": "folderPath",
+      "resourceSubType": "Flow"
+    }
+  ],
+  "layout": {
+    "nodes": {
+      "start": {
+        "position": {
+          "x": 256,
+          "y": 144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "validateRequest": {
+        "position": {
+          "x": 448,
+          "y": 144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "allowAgent": {
+        "position": {
+          "x": 640,
+          "y": 128
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "beautyAgent": {
+        "position": {
+          "x": 832,
+          "y": 112
+        },
+        "size": {
+          "width": 288,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "formatResult": {
+        "position": {
+          "x": 1312,
+          "y": 112
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "guardedResult": {
+        "position": {
+          "x": 976,
+          "y": 496
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "endAgent": {
+        "position": {
+          "x": 1504,
+          "y": 96
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "endGuarded": {
+        "position": {
+          "x": 1312,
+          "y": 480
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "get_catalog": {
+        "position": {
+          "x": 832,
+          "y": 304
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "recommend_products": {
+        "position": {
+          "x": 976,
+          "y": 304
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      },
+      "get_available_slots": {
+        "position": {
+          "x": 1120,
+          "y": 304
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false
+      }
+    }
+  }
+}

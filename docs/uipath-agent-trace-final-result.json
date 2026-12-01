@@ -1,0 +1,157 @@
+{
+  "schema_version": "beautyclinic.uipath.trace.v1",
+  "verified_at": "2026-12-01T22:29:30.414504+07:00",
+  "scope": "Post-fix inner model and read-tool traces from two completed website chat executions",
+  "previous_receipt": "uipath-agent-trace-result.json",
+  "change_verified": "Explicit End.result output mappings on the three child read-tool flows",
+  "retrieval": {
+    "read_only": true,
+    "official_auth_sdk": true,
+    "official_flow_trace_api": true,
+    "new_model_runs_triggered_by_trace_retrieval": 0
+  },
+  "model_evidence": {
+    "configured_provider": "AzureOpenAi",
+    "configured_catalog_model_is_byo": true,
+    "configuration_receipt": "uipath-azure-config-result.json",
+    "actual_model_used": "gpt-5.4-mini-2026-03-17",
+    "actual_deployment_used": "gpt-5.4-mini-TaskForce",
+    "actual_model_and_deployment_match_configured_byo": true,
+    "provider_is_explicit_in_model_span": false
+  },
+  "runs": [
+    {
+      "scenario": "products",
+      "instance_id": "f8d72643-de7d-4e7d-a390-5ced28155e87",
+      "process_status": "Completed",
+      "span_count": 25,
+      "llm_call_count": 2,
+      "model_run_count": 2,
+      "read_tool_call_count": 2,
+      "model_runs": [
+        {
+          "span_id": "4cbd7cb0a27cbd73",
+          "otel_status_raw": 1,
+          "prompt_tokens": 4262,
+          "completion_tokens": 1474,
+          "cached_tokens": 3968,
+          "request_latency_raw": 5148,
+          "is_blocked_metadata": true
+        },
+        {
+          "span_id": "6a03e58666d85b53",
+          "otel_status_raw": 1,
+          "prompt_tokens": 7363,
+          "completion_tokens": 229,
+          "cached_tokens": 3968,
+          "request_latency_raw": 1925,
+          "is_blocked_metadata": true
+        }
+      ],
+      "request_latency_unit_verified": false,
+      "tools": [
+        {
+          "name": "get_catalog",
+          "span_id": "b6359016886eab18",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true,
+          "returned_product_count": 10
+        },
+        {
+          "name": "recommend_products",
+          "span_id": "5d01aa56e1a46ed4",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true,
+          "returned_product_count": 2,
+          "returned_budget_summary_present": true
+        }
+      ],
+      "child_flows": [
+        {
+          "name": "Clinic_Read_Catalog",
+          "job_id": "728ef675-d8c3-4a5d-a52a-36d250a300d0",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true
+        },
+        {
+          "name": "Clinic_Recommend_Products",
+          "job_id": "7e5b9a4c-04f6-4920-bd53-a85937095410",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true
+        }
+      ]
+    },
+    {
+      "scenario": "slots",
+      "instance_id": "99b2a651-a836-4b6e-b8f8-c0219613e654",
+      "process_status": "Completed",
+      "span_count": 19,
+      "llm_call_count": 2,
+      "model_run_count": 2,
+      "read_tool_call_count": 1,
+      "model_runs": [
+        {
+          "span_id": "16073f8010462071",
+          "otel_status_raw": 1,
+          "prompt_tokens": 4246,
+          "completion_tokens": 910,
+          "cached_tokens": 3968,
+          "request_latency_raw": 3397,
+          "is_blocked_metadata": true
+        },
+        {
+          "span_id": "c2c38af4b15752dd",
+          "otel_status_raw": 1,
+          "prompt_tokens": 6194,
+          "completion_tokens": 557,
+          "cached_tokens": 3968,
+          "request_latency_raw": 3032,
+          "is_blocked_metadata": true
+        }
+      ],
+      "request_latency_unit_verified": false,
+      "tools": [
+        {
+          "name": "get_available_slots",
+          "span_id": "5b0b667bf604250a",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true,
+          "returned_slot_count": 16
+        }
+      ],
+      "child_flows": [
+        {
+          "name": "Clinic_Read_Slots",
+          "job_id": "018a2ae3-01b5-4a96-b922-8dc877376194",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": true,
+          "returned_snapshot_equals_fixed_input": true
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "all_three_read_tools_observed": true,
+    "all_observed_tool_outputs_nonempty": true,
+    "all_observed_tool_outputs_equal_fixed_input_snapshots": true,
+    "all_runs_completed": true,
+    "actual_model_run_count": 4,
+    "actual_read_tool_call_count": 3,
+    "previous_empty_tool_output_issue_resolved_in_these_runs": true
+  },
+  "limitations": [
+    "Model spans retain isBlocked=true alongside completed execution, populated model token counts and populated tool results. Its meaning was not established and it is not used to determine execution success.",
+    "Recorded requestLatency values are preserved without assigning an unverified unit. Token counts come directly from model-span metadata, not from the number of spans."
+  ],
+  "redaction": {
+    "endpoint_included": false,
+    "credential_or_api_key_included": false,
+    "connection_or_asset_ids_included": false,
+    "raw_payload_or_prompts_included": false
+  }
+}

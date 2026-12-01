@@ -1,0 +1,22 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Beauty_Clinic",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "273326cb-5e47-4868-aea6-e05774d854e8",
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "Beauty_Clinic"
+    },
+    "locks": [],
+    "key": "e1f634c3-2395-4f1f-9108-2590cbf9f7aa",
+    "files": []
+  }
+}

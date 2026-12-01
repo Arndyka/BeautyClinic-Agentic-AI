@@ -1,0 +1,49 @@
+﻿NASKAH NARASI BEAUTYCLINIC UIPATH VERSI 5
+
+Gunakan bersama Panduan dan Naskah Video versi 5. Rekam tindakan yang benar-benar ditampilkan. Narasi eksekusi dan penutup hanya digunakan sesudah bukti keberhasilannya diperiksa.
+
+Anggota 1: Angel Lastriani Munthe — NIM 101012580020
+Anggota 2: [Nama dan NIM]
+Anggota 3: [Nama dan NIM]
+
+4 Adegan pembuka dan masalah bisnis
+
+Kami membuat BeautyClinic untuk membantu pengunjung memahami pilihan perawatan, melihat produk tambahan yang sesuai kebutuhan dan anggaran, serta menjadwalkan konsultasi. Produk tambahan bersifat opsional. Pada proyek ini, UiPath mengatur alur agent, sedangkan website menjadi tempat pengunjung dan admin berinteraksi.
+
+Video ini memperlihatkan proses pembuatannya. Kami akan menambahkan node, mengisi parameter, menghubungkan alur, memasang alat pada agent, lalu menjalankan trigger dan memeriksa hasilnya.
+
+5 Membuka editor dan membuat alur dasar
+
+Manual trigger merupakan titik awal proses. Saat diuji dari editor, kita mengisi input melalui dialog Run Debug. Saat dijalankan dari website, backend menyiapkan input yang sama dan memanggil UiPath. Jadi trigger manual juga dapat digunakan oleh integrasi, bukan hanya melalui klik manusia.
+
+6 Menambah node dan menghubungkan panah
+
+Ada dua gerakan yang berbeda. Menyeret badan node merapikan posisi, sedangkan menyeret handle membuat hubungan proses. Panah dari trigger menuju validasi berarti data diterima lebih dahulu, lalu diperiksa sebelum diteruskan.
+
+7 Membuat percabangan proses
+
+Decision menentukan jalur proses berdasarkan hasil pemeriksaan. Permintaan yang memerlukan peninjauan mendapat arahan yang sesuai tanpa memanggil model. Dalam penggunaan melalui website, pemeriksaan awal juga dilakukan di backend sebelum data dikirim ke UiPath.
+
+8 Membuat tiga alat baca sebagai subflow
+
+Agent mempunyai tiga alat yang berbeda. Alat katalog menjelaskan layanan dan produk contoh, alat rekomendasi membaca pilihan yang lolos aturan kebutuhan dan anggaran, sedangkan alat slot membaca waktu konsultasi. Ketiganya hanya membaca data. Agent tidak diberi alat untuk menulis reservasi atau mengurangi stok.
+
+9 Menghubungkan model Azure dan Autonomous agent
+
+Model Azure membantu memahami pertanyaan dan memilih alat yang diperlukan. Bagian agentic terlihat ketika agent memanggil alat, membaca hasilnya, lalu menyusun jawaban. Hubungan Tools berbeda dari panah urutan proses. Panah urutan menentukan langkah berikutnya, sedangkan koneksi Tools memberi kemampuan yang boleh digunakan agent.
+
+10 Memeriksa hasil dan membuat output
+
+Jawaban model masih harus diperiksa. Jika ID produk atau slot tidak ada dalam data permintaan, proses tidak boleh dianggap berhasil. Output Flow merupakan informasi dan usulan pilihan. Reservasi baru dibuat melalui konfirmasi terpisah pada website.
+
+11 Menjalankan trigger dan membaca bukti
+
+Sekarang saya menjalankan Flow dari Manual trigger. Data contoh masuk ke validasi, melewati percabangan, dan diteruskan ke agent. Pada detail eksekusi kita memeriksa alat yang dipanggil dan hasil akhirnya. Tampilan kanvas saja belum menjadi bukti bahwa integrasi sudah berhasil.
+
+12 Demonstrasi website dan akses admin
+
+Website menjadi antarmuka penggunaan sehari-hari. Pengunjung dapat melihat rekomendasi, berdiskusi dengan agent, lalu memilih konsultasi dan produk secara sukarela. Saat konfirmasi, backend memeriksa ulang slot, stok, dan anggaran. Admin memiliki panel pengelolaan yang tidak tersedia pada akun pengunjung.
+
+15 Daftar berkas untuk pengumpulan
+
+Proyek ini menggabungkan website, aturan backend, UiPath Maestro, dan model Azure. Kami telah menunjukkan proses menambahkan node, menghubungkan alur dan alat agent, mengatur parameter, menjalankan trigger, serta memeriksa hasil melalui website. Pengembangan berikutnya dapat menambahkan integrasi klinik nyata setelah kebutuhan akses, data, dan operasional disepakati.

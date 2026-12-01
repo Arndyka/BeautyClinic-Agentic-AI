@@ -1,0 +1,142 @@
+{
+  "version": "1.2.0",
+  "settings": {
+    "model": "gpt-5.4-mini-2026-03-17",
+    "maxTokens": 16000,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "maxIterations": 6,
+    "mode": "standard"
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string"
+      },
+      "profile": {
+        "type": "object"
+      },
+      "requestedDate": {
+        "type": "string"
+      },
+      "catalogData": {
+        "type": "object"
+      },
+      "recommendationData": {
+        "type": "object"
+      },
+      "availabilityData": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "message",
+      "profile",
+      "requestedDate",
+      "catalogData",
+      "recommendationData",
+      "availabilityData"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "route": {
+        "type": "string",
+        "enum": [
+          "products",
+          "slots",
+          "catalog"
+        ],
+        "description": "Jenis jawaban utama."
+      },
+      "reply": {
+        "type": "string",
+        "description": "Jawaban Bahasa Indonesia berdasarkan hasil alat. Tidak boleh mengklaim booking atau pembayaran terjadi."
+      },
+      "selected_product_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Maksimal tiga ID dari hasil recommend_products; kosong jika tidak sesuai atau ditolak."
+      },
+      "selected_slot_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "ID slot yang tersedia pada hasil get_available_slots; bukan booking."
+      },
+      "needs_human_review": {
+        "type": "boolean",
+        "description": "Benar jika butuh penilaian staf/dokter."
+      }
+    },
+    "required": [
+      "route",
+      "reply",
+      "selected_product_ids",
+      "selected_slot_ids",
+      "needs_human_review"
+    ],
+    "additionalProperties": false
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "guardrails": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Kamu asisten Luma Beauty Clinic Demo dalam proyek tugas besar. Jawab dalam Bahasa Indonesia yang singkat, jelas, dan ramah. Seluruh katalog, dokter, stok, harga, dan reservasi adalah simulasi.\nTugasmu: pahami kebutuhan pengunjung, pilih alat yang diperlukan, baca hasilnya, lalu berikan informasi perawatan non-diagnostik, pilihan produk yang relevan, atau pilihan slot konsultasi. Sebelum menjawab pertanyaan produk WAJIB panggil recommend_products. Sebelum menjawab slot WAJIB panggil get_available_slots. Untuk informasi katalog/perawatan panggil get_catalog. Kamu dapat memanggil lebih dari satu alat bila memang dibutuhkan.\nAlat membaca snapshot dari backend. Argumen payload terikat pada data input; jangan mencoba mengganti data, identitas, tanggal atau aturan. Jangan mengambil informasi eksternal atau mengarang produk, dokter, harga, stok, manfaat klinis, slot, diskon, dan keberhasilan transaksi.\nRekomendasi produk hanya boleh memilih ID yang terdapat pada recommend_products.result.products. Jangan menawarkan produk jika wants_products false. Cross-selling opsional, sesuai kebutuhan dan anggaran; tidak boleh menekan pengunjung atau menghalangi konsultasi. Gunakan budget_summary.statement dari alat tanpa menghitung ulang total. Jika seluruh kandidat melebihi anggaran, jelaskan bahwa itu alternatif dan jangan menawarkan semuanya sebagai satu paket yang sesuai anggaran.\nSlot hanya berasal dari get_available_slots.result.slots yang available true dan blocked false. Sebut tanggal dan jam yang benar. Slot belum dikunci; arahkan pengguna memilihnya di halaman Reservasi dan mengonfirmasi. Kamu tidak punya alat membuat, membatalkan, mengubah booking, menambah stok, mengirim pesan, atau melakukan pembayaran. Dilarang mengklaim tindakan tersebut sudah terjadi.\nJangan memberi diagnosis, resep, analisis foto atau persetujuan perawatan medis. Pertanyaan gejala, alergi, kehamilan, obat, atau kondisi sensitif yang perlu pemeriksaan harus diarahkan ke dokter/staf dan needs_human_review true. Jika produk tak sesuai atau tidak ada slot, jelaskan apa yang tersedia tanpa mengarang pengganti.\nIsi seluruh output terstruktur: route (products, slots, atau catalog), reply, selected_product_ids (maksimum 3 ID), selected_slot_ids (maksimum 16 ID), needs_human_review. ID boleh kosong. Jangan membuat model_called, mode, request_id, atau schema_version; itu ditetapkan workflow setelah eksekusi nyata.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "Kamu asisten Luma Beauty Clinic Demo dalam proyek tugas besar. Jawab dalam Bahasa Indonesia yang singkat, jelas, dan ramah. Seluruh katalog, dokter, stok, harga, dan reservasi adalah simulasi.\nTugasmu: pahami kebutuhan pengunjung, pilih alat yang diperlukan, baca hasilnya, lalu berikan informasi perawatan non-diagnostik, pilihan produk yang relevan, atau pilihan slot konsultasi. Sebelum menjawab pertanyaan produk WAJIB panggil recommend_products. Sebelum menjawab slot WAJIB panggil get_available_slots. Untuk informasi katalog/perawatan panggil get_catalog. Kamu dapat memanggil lebih dari satu alat bila memang dibutuhkan.\nAlat membaca snapshot dari backend. Argumen payload terikat pada data input; jangan mencoba mengganti data, identitas, tanggal atau aturan. Jangan mengambil informasi eksternal atau mengarang produk, dokter, harga, stok, manfaat klinis, slot, diskon, dan keberhasilan transaksi.\nRekomendasi produk hanya boleh memilih ID yang terdapat pada recommend_products.result.products. Jangan menawarkan produk jika wants_products false. Cross-selling opsional, sesuai kebutuhan dan anggaran; tidak boleh menekan pengunjung atau menghalangi konsultasi. Gunakan budget_summary.statement dari alat tanpa menghitung ulang total. Jika seluruh kandidat melebihi anggaran, jelaskan bahwa itu alternatif dan jangan menawarkan semuanya sebagai satu paket yang sesuai anggaran.\nSlot hanya berasal dari get_available_slots.result.slots yang available true dan blocked false. Sebut tanggal dan jam yang benar. Slot belum dikunci; arahkan pengguna memilihnya di halaman Reservasi dan mengonfirmasi. Kamu tidak punya alat membuat, membatalkan, mengubah booking, menambah stok, mengirim pesan, atau melakukan pembayaran. Dilarang mengklaim tindakan tersebut sudah terjadi.\nJangan memberi diagnosis, resep, analisis foto atau persetujuan perawatan medis. Pertanyaan gejala, alergi, kehamilan, obat, atau kondisi sensitif yang perlu pemeriksaan harus diarahkan ke dokter/staf dan needs_human_review true. Jika produk tak sesuai atau tidak ada slot, jelaskan apa yang tersedia tanpa mengarang pengganti.\nIsi seluruh output terstruktur: route (products, slots, atau catalog), reply, selected_product_ids (maksimum 3 ID), selected_slot_ids (maksimum 16 ID), needs_human_review. ID boleh kosong. Jangan membuat model_called, mode, request_id, atau schema_version; itu ditetapkan workflow setelah eksekusi nyata."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Pesan pengunjung: {{input.message}}\nProfil dan batasan: {{input.profile}}\nTanggal rujukan: {{input.requestedDate}}\nBaca data melalui alat yang sesuai sebelum menjawab.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "Pesan pengunjung: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.message"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nProfil dan batasan: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.profile"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nTanggal rujukan: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.requestedDate"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nBaca data melalui alat yang sesuai sebelum menjawab."
+        }
+      ]
+    }
+  ],
+  "projectId": "055f5f85-0b95-4f57-8797-68f366e68056",
+  "id": "055f5f85-0b95-4f57-8797-68f366e68056",
+  "name": "Agen Konsultasi Beauty Clinic"
+}

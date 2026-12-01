@@ -1,0 +1,22 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Clinic_Recommend_Products",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "39a6ce13-a29e-4500-943a-e62abac721f1",
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "Clinic_Recommend_Products"
+    },
+    "locks": [],
+    "key": "62ee41cf-f75c-4dba-a4bc-ceb173f3284c",
+    "files": []
+  }
+}

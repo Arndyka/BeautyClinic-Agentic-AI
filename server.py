@@ -21,6 +21,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+import uipath_adapter
+
 ROOT = Path(__file__).resolve().parent
 JAKARTA = dt.timezone(dt.timedelta(hours=7))
 PASSWORD_ITERATIONS = 600000
@@ -85,6 +87,22 @@ def clinical_route(text, profile=None):
                               'resep dokter', 'reaksi', 'luka', 'kulit terbakar', 'treatment dokter')):
         return 'review'
     return 'normal'
+
+
+def product_budget_summary(products, budget):
+    total = sum(product['price'] for product in products)
+    rupiah = lambda amount: 'Rp' + format(amount, ',').replace(',', '.')
+    if not products:
+        statement = 'Tidak ada kandidat produk yang direkomendasikan.'
+    elif total <= budget:
+        statement = f'Total seluruh kandidat {rupiah(total)} masih dalam anggaran produk {rupiah(budget)}; semua pembelian tetap opsional.'
+    else:
+        statement = (f'Total seluruh kandidat {rupiah(total)} melebihi anggaran produk {rupiah(budget)} '
+                     f'sebesar {rupiah(total-budget)}. Jangan menyarankan membeli semuanya dalam anggaran ini.')
+    return {'currency': 'IDR', 'scope': 'optional_products_only', 'budget': budget,
+            'total_candidate_price': total, 'all_candidates_fit': total <= budget,
+            'over_budget_by': max(total-budget, 0),
+            'statement': 'Daftar produk adalah pilihan alternatif, bukan paket. ' + statement + ' Biaya konsultasi terpisah.'}
 
 
 class ClinicStore:
@@ -231,6 +249,8 @@ class ClinicStore:
                 db.execute('DELETE FROM auth_sessions WHERE token_hash=?', (hashlib.sha256(token.encode()).hexdigest(),))
 
     def mode(self):
+        if os.getenv('AGENT_BACKEND','local') == 'uipath':
+            return 'uipath_ai'
         if os.getenv('AGENT_BACKEND','local') == 'n8n':
             return 'n8n_ai' if os.getenv('N8N_WORKFLOW_MODE','simulation') == 'ai' else 'n8n_simulation'
         return 'live' if os.getenv('AI_API_KEY') and os.getenv('AI_MODEL') else 'simulation'
@@ -252,15 +272,19 @@ class ClinicStore:
         return {'services':services,'products':products}
 
     def bootstrap(self):
+        integration = ({'backend': 'uipath', 'workflow_mode': 'ai',
+                        'configured': uipath_adapter.configured(), 'execution_location': 'cloud',
+                        'data_source': 'local_snapshot'} if self.mode() == 'uipath_ai' else
+                       {'backend': os.getenv('AGENT_BACKEND','local'),
+                        'workflow_mode': os.getenv('N8N_WORKFLOW_MODE','simulation'),
+                        'configured': bool(os.getenv('N8N_WEBHOOK_URL') and os.getenv('N8N_BRIDGE_SECRET'))})
         with self.connect() as db:
             return dict(mode=self.mode(), clinic={'name':'Luma Beauty Clinic Demo',
                 'description':'Klinik fiktif untuk tugas besar Agentic AI', 'timezone':'Asia/Jakarta',
                 'hours':'Senin–Sabtu 09.00–17.00 WIB, istirahat 12.00–13.00',
                 'simulation':True}, doctors=[dict(x) for x in db.execute('SELECT * FROM doctors')],
                 today=now().date().isoformat(), date_min=self.date_min, date_max=self.date_max,
-                integration={'backend':os.getenv('AGENT_BACKEND','local'),
-                             'workflow_mode':os.getenv('N8N_WORKFLOW_MODE','simulation'),
-                             'configured':bool(os.getenv('N8N_WEBHOOK_URL') and os.getenv('N8N_BRIDGE_SECRET'))},
+                integration=integration,
                 disclaimer=DISCLAIMER, **self.catalog(db))
 
     def list_slots(self, date, doctor_id=None):
@@ -531,7 +555,7 @@ class ClinicStore:
             prior=db.execute('SELECT profile FROM sessions WHERE id=?',(owner,)).fetchone()
             if prior and json.loads(prior['profile']).get('wants_products') is False:
                 profile['wants_products']=False
-        route=clinical_route(message,profile)
+        route=clinical_route(message+' '+profile['concern'],profile)
         if route!='normal':
             profile['needs_review']=True
             result=self.recommend(owner,profile,reset_opt_out=False)
@@ -559,6 +583,8 @@ class ClinicStore:
                     reply+=' Tidak ada slot pada '+target+'; silakan pilih tanggal lain.'
             return {'reply':reply,'trace':trace,'mode':self.mode(),'products':[],
                     'products_opted_out':True,'mode_note':'Preferensi pengunjung ditangani aturan aplikasi; model tidak dipanggil untuk respons ini.'}
+        if self.mode() == 'uipath_ai':
+            return self.uipath_chat(owner,message,profile)
         if self.mode().startswith('n8n_'):
             return self.n8n_chat(owner,message,profile)
         if self.mode()=='live':
@@ -586,6 +612,71 @@ class ClinicStore:
             else:
                 reply=result['message']
         return {'reply':reply,'trace':trace,'mode':'simulation','mode_note':'Respons aturan demo; tidak ada panggilan model AI.'}
+
+    def uipath_snapshot(self, owner, message, profile):
+        profile = dict(profile)
+        if not profile.get('concern'):
+            profile['concern'] = message
+        with self.connect() as db:
+            db.execute('BEGIN')
+            saved = db.execute('SELECT profile FROM sessions WHERE id=?', (owner,)).fetchone()
+            if not saved:
+                raise APIError(401, 'Sesi tidak dikenal.')
+            if json.loads(saved['profile']).get('wants_products') is False:
+                profile['wants_products'] = False
+            if clinical_route(message + ' ' + profile['concern'], profile) != 'normal' or not profile['wants_products']:
+                raise APIError(422, 'Profil memerlukan respons aturan lokal sebelum workflow.')
+            catalog = self.catalog(db)
+            recommendation = self.recommendation_result(profile, db)
+        recommendation['budget_summary'] = product_budget_summary(recommendation['products'], profile['budget'])
+        # Maestro BeginSession input is limited to 10,000 characters. Send only
+        # facts used by the read tools; backend eligibility still uses full data.
+        product_fields = ('id', 'name', 'category', 'price', 'stock', 'description',
+                          'ingredients_complete', 'approval_status', 'reason')
+        project_product = lambda item: {key: item[key] for key in product_fields if key in item}
+        catalog['products'] = [project_product(item) for item in catalog['products']]
+        recommendation['products'] = [project_product(item) for item in recommendation['products']]
+        date_match = re.search(r'\b\d{4}-\d{2}-\d{2}\b', message)
+        date = date_match.group() if date_match else (now().date() + dt.timedelta(days=1)).isoformat()
+        slot_fields = ('id', 'doctor_id', 'doctor_name', 'date', 'time', 'available')
+        slots = [{key: slot[key] for key in slot_fields} for slot in self.list_slots(date)['slots'] if slot['available']][:16]
+        stamp = now()
+        snapshot = {'schema_version': 'beautyclinic.snapshot.v1', 'request_id': secrets.token_hex(16),
+                'snapshot_at': stamp.isoformat(), 'expires_at': (stamp + dt.timedelta(seconds=180)).isoformat(),
+                'message': message, 'today': stamp.date().isoformat(), 'timezone': 'Asia/Jakarta',
+                'profile': {key: profile[key] for key in ('concern', 'skin_type', 'budget', 'owned_categories', 'wants_products')},
+                'routing': {'clinical_status': 'normal', 'requested_date': date,
+                            'date_source': 'explicit_message' if date_match else 'tomorrow',
+                            'supported_intents': ['products', 'slots', 'catalog']},
+                'catalog': catalog, 'recommendation': recommendation,
+                'availability': {'date': date, 'slots': slots, 'bookable_service_id': 'consultation', 'duration_minutes': 30},
+                'limits': {'simulation': True, 'booking_requires_confirmation': True,
+                           'read_only': True, 'products_optional': True}}
+        if len(json.dumps({'request': snapshot}, ensure_ascii=True, separators=(',', ':'))) > uipath_adapter.MAX_INPUT:
+            raise APIError(422, 'Pesan atau profil terlalu panjang untuk workflow UiPath. Ringkas kebutuhan Anda dan coba kembali.')
+        return snapshot
+
+    def uipath_chat(self, owner, message, profile):
+        snapshot = self.uipath_snapshot(owner, message, profile)
+        try:
+            executed = uipath_adapter.run_flow(snapshot)
+        except uipath_adapter.AdapterError as exc:
+            raise APIError(exc.status, str(exc)) from None
+        result, receipt = executed['result'], executed['receipt']
+        reply = result['reply']
+        if result['route'] == 'products' and not result['needs_human_review']:
+            reply += '\n\n' + snapshot['recommendation']['budget_summary']['statement']
+        reply += '\n\nReservasi belum dibuat. Pilih dan konfirmasi sendiri pada panel reservasi; produk tambahan boleh dilewati.'
+        return {'reply': reply, 'mode': 'uipath_ai',
+                'trace': [{'tool': 'snapshot_catalog', 'summary': 'Katalog simulasi dibaca dari database lokal.'},
+                          {'tool': 'snapshot_recommendations', 'summary': 'Aturan profil, stok, dan anggaran diterapkan sebelum snapshot dikirim.'},
+                          {'tool': 'snapshot_slots', 'summary': 'Slot tersedia dibaca untuk tanggal ' + snapshot['availability']['date'] + '.'},
+                          {'tool': 'uipath_flow', 'summary': 'UiPath Maestro selesai; rute ' + result['route'] + '; execution ' + receipt['instance_id'] + '.'}],
+                'mode_note': 'Workflow UiPath dan model berjalan melalui cloud; data berupa snapshot demo lokal. Tidak ada transaksi otomatis.',
+                'integration': receipt,
+                'review_required': result['needs_human_review'],
+                'suggested_product_ids': result['selected_product_ids'],
+                'suggested_slot_ids': result['selected_slot_ids']}
 
     def bridge_secret(self):
         secret=os.getenv('N8N_BRIDGE_SECRET','')
@@ -656,20 +747,7 @@ class ClinicStore:
                 if saved and json.loads(saved['profile']).get('wants_products') is False:
                     profile['wants_products']=False
                 result=self.recommendation_result(profile,db)
-            total=sum(product['price'] for product in result['products'])
-            budget=profile['budget']
-            all_fit=total<=budget
-            rupiah=lambda amount: 'Rp'+format(amount,',').replace(',','.')
-            if not result['products']:
-                statement='Tidak ada kandidat produk yang direkomendasikan.'
-            elif all_fit:
-                statement=f'Total seluruh kandidat {rupiah(total)} masih dalam anggaran produk {rupiah(budget)}; semua pembelian tetap opsional.'
-            else:
-                statement=(f'Total seluruh kandidat {rupiah(total)} melebihi anggaran produk {rupiah(budget)} '
-                           f'sebesar {rupiah(total-budget)}. Jangan menyarankan membeli semuanya dalam anggaran ini.')
-            result['budget_summary']={'currency':'IDR','scope':'optional_products_only','budget':budget,
-                    'total_candidate_price':total,'all_candidates_fit':all_fit,'over_budget_by':max(total-budget,0),
-                    'statement':'Daftar produk adalah pilihan alternatif, bukan paket. '+statement+' Biaya konsultasi terpisah.'}
+            result['budget_summary']=product_budget_summary(result['products'],profile['budget'])
         else:
             result=self.list_slots(args.get('date') or (now().date()+dt.timedelta(days=1)).isoformat(),args.get('doctor_id'))
             result['slots']=[s for s in result['slots'] if s['available']][:16]

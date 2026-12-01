@@ -1,0 +1,22 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Clinic_Read_Slots",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "1cc757b4-bc01-4d0b-9c1b-8567000bead5",
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "Clinic_Read_Slots"
+    },
+    "locks": [],
+    "key": "69195021-6974-4f81-a81c-9445eaf95b5e",
+    "files": []
+  }
+}

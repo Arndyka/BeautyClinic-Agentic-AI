@@ -1,0 +1,69 @@
+﻿CHECKLIST REKAMAN BEAUTYCLINIC UIPATH VERSI 5
+
+Anggota 1: Angel Lastriani Munthe — 101012580020
+Anggota 2: [Nama dan NIM]
+Anggota 3: [Nama dan NIM]
+
+SEBELUM REKAMAN
+[ ] Buka project final dan project latihan yang berbeda.
+[ ] VS Code memakai extension UiPath Maestro dengan file .flow.
+[ ] Internet dan sesi UiPath aktif. Model Azure sudah lolos Test configuration.
+[ ] Jalankan uipath/start-uipath.bat. Buka http://127.0.0.1:8766.
+[ ] Periksa badge UiPath, bukan tab versi lain.
+[ ] Siapkan lembar konfigurasi node dan contoh input terbaru.
+[ ] Gunakan katalog, nama, akun, dan transaksi fiktif.
+[ ] Tutup .env, .auth, password manager, data pribadi, dan hasil debug mentah.
+[ ] Jangan tampilkan API key, endpoint pribadi, atau identitas tenant.
+[ ] Uji audio dan rekaman 15 detik, lalu putar ulang.
+[ ] Rekomendasi pengaturan video: 1920 x 1080, 30 fps.
+
+ADEGAN PEMBUATAN
+[ ] Perkenalkan masalah, judul, tiga anggota, dan rencana pendapatan.
+[ ] Tampilkan Manual trigger dan input request bertipe Object.
+[ ] Tambah Script validasi melalui Add node dan isi Parameters.
+[ ] Perlihatkan drag badan node untuk tata letak.
+[ ] Perlihatkan drag handle output ke input untuk membuat panah.
+[ ] Jika editor menyambung otomatis, jelaskan gerakan yang benar-benar direkam.
+[ ] Tambah Decision, tunjukkan kondisi dan dua jalur yang berbeda.
+[ ] Tambah jalur arahan aman, output, dan End.
+[ ] Buat subflow Clinic_Read_Catalog dengan input, Script, output result, dan End.
+[ ] Ulangi untuk Clinic_Recommend_Products dan Clinic_Read_Slots.
+[ ] Jelaskan nama asset Azure tanpa membuka nilai credential.
+[ ] Tampilkan model Azure BYO dan hasil Test configuration yang tersimpan.
+[ ] Tambah Autonomous agent, prompt, model, serta batas iterasi.
+[ ] Hubungkan Tools agent ke tiga resource subflow.
+[ ] Jelaskan perbedaan koneksi Tools dan panah urutan utama.
+[ ] Tambah pemeriksaan ID, pemetaan variabel result, dan End akhir.
+[ ] Tampilkan Issues dan selesaikan error referensi.
+
+TRIGGER DAN DEMO
+[ ] Tekan Run Debug sekali, isi request fiktif, lalu tunggu hasil.
+[ ] Tampilkan status, urutan node, tool call yang benar-benar terjadi, dan result.
+[ ] Uji permintaan produk serta permintaan slot dengan tanggal masih berlaku.
+[ ] Login beauty.user dengan password demo admin123.
+[ ] Isi profil kulit kering, sudah punya pembersih, anggaran produk Rp200.000.
+[ ] Jelaskan tombol rekomendasi menggunakan aturan backend.
+[ ] Jalankan chat dan tampilkan jejak eksekusi UiPath.
+[ ] Rp95.000 + Rp120.000 = Rp215.000, sehingga dua kandidat adalah alternatif.
+[ ] Tunjukkan pengunjung dapat melewati seluruh produk.
+[ ] Pilih slot, periksa ringkasan, lalu konfirmasi reservasi simulasi.
+[ ] Tampilkan hasil pada Reservasi Saya.
+[ ] Login beauty.admin dengan password demo admin123, lalu buka Panel Klinik.
+[ ] Jika menampilkan Pages, sebutkan bahwa itu simulasi browser terpisah.
+[ ] Catat hasil skenario gagal, penolakan produk, anggaran, dan hak akses.
+
+PENYUNTINGAN DAN PENGUMPULAN
+[ ] Satu adegan per berkas dan nama klip berurutan.
+[ ] Perbesar Parameters saat mengisi field. Gunakan Fit to screen untuk gambaran alur.
+[ ] Gerakkan pointer perlahan ketika drag dan pause setelah sambungan terbentuk.
+[ ] Potong jeda menunggu, beri label pada bagian dipercepat.
+[ ] Narasi sesuai tindakan dan hasil yang terlihat, tanpa klaim sukses yang belum diuji.
+[ ] Ekspor MP4 dan putar ulang seluruh video.
+[ ] Lengkapi dua nama dan NIM anggota yang masih kosong.
+[ ] Kumpulkan video tutorial pembuatan, presentasi, dan file proyek.
+[ ] Batas pengumpulan 7 Desember 2026 pukul 12.00 WIB.
+[ ] Jadwal presentasi 7–22 Desember 2026 sesuai undian kelas.
+[ ] Jangan sertakan .env, .auth, .runtime, .flow-debug, cache, atau data pribadi.
+
+Durasi video usulan 25–35 menit, bukan ketentuan dosen.
+Konfigurasi Azure yang tersambung tidak dengan sendirinya membuktikan seluruh Flow lulus.

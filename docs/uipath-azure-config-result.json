@@ -1,0 +1,46 @@
+{
+  "scope": "UiPath Azure OpenAI connection and BYO model configuration only",
+  "verified_at": "2026-12-01T22:11:26+07:00",
+  "timezone": "Asia/Jakarta",
+  "configuration_saved_at": "2026-12-01T22:10:31.700726+07:00",
+  "product": "agents",
+  "feature": "agents-design-eval-deploy",
+  "connector": "AzureOpenAi",
+  "connection_status": "Enabled",
+  "configuration_enabled": true,
+  "valid_connection": true,
+  "api_flavor": "OpenAiResponses",
+  "api_version": "2025-04-01-preview",
+  "catalog_model": "gpt-5.4-mini-2026-03-17",
+  "deployment": "gpt-5.4-mini-TaskForce",
+  "model_catalog_provider": "OpenAi",
+  "model_catalog_is_byo": true,
+  "credential_storage": "Orchestrator Credential asset; Orchestrator Database store",
+  "checks": [
+    {
+      "name": "Connection metadata",
+      "method": "Official Integration Service CLI; connections list with refresh",
+      "result": "Enabled"
+    },
+    {
+      "name": "Model configuration test and save",
+      "method": "Observed by primary agent in UiPath AI Trust Layer UI",
+      "result": "All models passed validation; saved configuration displayed Connected"
+    },
+    {
+      "name": "Saved BYO configuration",
+      "method": "Official LLM configuration CLI; byo-connections list",
+      "result": "Enabled true; ValidConnection true; expected model and deployment mapping"
+    },
+    {
+      "name": "Agent model availability",
+      "method": "Official Agent CLI; model list --all-fields",
+      "result": "Expected catalog model available with IsByo true"
+    }
+  ],
+  "flow_execution_verified_by_this_receipt": false,
+  "booking_or_product_workflow_verified_by_this_receipt": false,
+  "endpoint_included": false,
+  "credentials_included": false,
+  "organization_tenant_connection_and_asset_ids_included": false
+}

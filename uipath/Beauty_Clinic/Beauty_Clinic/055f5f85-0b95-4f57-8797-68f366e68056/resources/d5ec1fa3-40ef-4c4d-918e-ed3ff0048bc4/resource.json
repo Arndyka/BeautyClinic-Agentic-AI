@@ -1,0 +1,49 @@
+{
+  "$resourceType": "tool",
+  "type": "flow",
+  "id": "d5ec1fa3-40ef-4c4d-918e-ed3ff0048bc4",
+  "name": "get_catalog",
+  "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data.",
+  "location": "solution",
+  "referenceKey": "811953f8-f366-49ba-b5d0-106d755d4b48",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "type": "object",
+        "description": "Snapshot otoritatif yang terikat oleh workflow."
+      }
+    },
+    "required": [
+      "payload"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "description": "Baca katalog simulasi yang berlaku pada snapshot ini. Tidak mengubah data."
+      }
+    }
+  },
+  "settings": {
+    "timeout": 30,
+    "maxAttempts": 1
+  },
+  "properties": {
+    "processName": "Clinic_Read_Catalog",
+    "folderPath": "solution_folder"
+  },
+  "argumentProperties": {
+    "$['payload']": {
+      "variant": "argument",
+      "argumentPath": "$['catalogData']",
+      "isSensitive": false
+    }
+  },
+  "isEnabled": true,
+  "guardrail": {
+    "policies": []
+  }
+}

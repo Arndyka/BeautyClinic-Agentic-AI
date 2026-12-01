@@ -1,0 +1,101 @@
+{
+  "schema_version": "beautyclinic.flow-verification.v1",
+  "verified_at": "2026-12-01T22:29:30.414504+07:00",
+  "project": "Beauty_Clinic",
+  "platform": "UiPath Maestro Flow",
+  "execution_location": "UiPath Cloud",
+  "configured_model": "gpt-5.4-mini-2026-03-17",
+  "configured_provider": "Microsoft Azure OpenAI, BYO connection, Responses API",
+  "private_flow_sha256": "fb3d3094e4259d14cea4564d0ac7757c22a0a45b8264f0f77804f5917a90ba56",
+  "authoring_verification": {
+    "main_nodes": 11,
+    "main_edges": 10,
+    "native_flow_tools": [
+      "get_catalog",
+      "recommend_products",
+      "get_available_slots"
+    ],
+    "flow_strict_expression_validation": "Passed for the main flow and three tool flows",
+    "inline_agent_validation": "Passed",
+    "editor_reopen_semantics": "Passed: 50 hydrated input fields match agent/resource sources; no change to graph, scripts, variables, prompts or output mappings.",
+    "public_solution_validation": "All four Flow files valid with strict expressions; native inline agent valid with exactly three resources."
+  },
+  "completed_product_test": {
+    "instance_id": "2a25064e-52c3-4219-b58e-f4e2b0a01abc",
+    "status": "Completed",
+    "duration_seconds": 34.453,
+    "fixture": "Isolated fictitious SQLite catalogue; dry skin; cleanser already owned; product budget IDR 200000",
+    "completed_nodes": [
+      "start",
+      "validateRequest",
+      "allowAgent",
+      "beautyAgent",
+      "formatResult",
+      "endAgent"
+    ],
+    "strict_result_contract": "Passed",
+    "selected_product_ids": [
+      "p-moisture",
+      "p-sunscreen"
+    ],
+    "selected_slot_ids": [],
+    "budget_interpretation": "Correctly describes the two products as alternatives: IDR 215000 total exceeds IDR 200000 budget by IDR 15000.",
+    "needs_human_review": false,
+    "booking_count_before": 0,
+    "booking_count_after": 0,
+    "flow_sha256": "1465f4d6a7ef3376f0f140ffce47952025906c304d8b42a8e524cbdd9caf0a48"
+  },
+  "earlier_attempts": [
+    {
+      "status": "Rejected before execution",
+      "reason": "UiPath InputArguments maximum length 10000 exceeded",
+      "correction": "Bounded snapshot projections and a conservative 9500-character serialized-input limit"
+    },
+    {
+      "status": "Faulted with strict result rejection",
+      "reason": "INELIGIBLE_PRODUCT",
+      "correction": "Restored all three tool resource files and tool edges after incremental open-editor saves; declared six flat agent inputs. Product eligibility validation remained enabled."
+    },
+    {
+      "status": "Completed main processes but empty inner tool output payloads",
+      "reason": "Child Flow result global updates did not by themselves populate the native tool return.",
+      "correction": "Explicit End.outputs.result source was set to $vars.readSnapshot.output in each child Flow. Two repeated website runs then proved nonempty tool outputs equal the input snapshots."
+    }
+  ],
+  "evidence_limits": [
+    "The model_called field alone is not proof. Final inner spans independently record the configured model/deployment and three native read-tool calls with populated results. See the linked trace receipt for exact evidence and limits.",
+    "The initial isolated product test predates the child End output fix; use the later website/trace receipts as proof that native tool outputs return snapshot data.",
+    "All clinic data and prices are fictional. No booking, stock change, payment, notification, or real patient action was performed.",
+    "The public template omits account-specific BYO connection bindings and requires configuration before use."
+  ],
+  "public_flow_sha256": "e33fc8b7b31e7b88a22a4d6965ad075db646f4508ef75c1a1a1f91960ca802f3",
+  "post_end_mapping_website_tests": {
+    "website_receipt": "uipath-website-final-result.json",
+    "inner_trace_receipt": "uipath-agent-trace-final-result.json",
+    "runs": [
+      {
+        "scenario": "products",
+        "instance_id": "f8d72643-de7d-4e7d-a390-5ced28155e87",
+        "status": "Completed",
+        "actual_tool_names": [
+          "get_catalog",
+          "recommend_products"
+        ],
+        "tool_payloads_nonempty_and_equal_fixed_input": true
+      },
+      {
+        "scenario": "slots",
+        "instance_id": "99b2a651-a836-4b6e-b8f8-c0219613e654",
+        "status": "Completed",
+        "actual_tool_names": [
+          "get_available_slots"
+        ],
+        "tool_payloads_nonempty_and_equal_fixed_input": true
+      }
+    ],
+    "actual_model_used": "gpt-5.4-mini-2026-03-17",
+    "actual_deployment_used": "gpt-5.4-mini-TaskForce",
+    "actual_model_run_count": 4,
+    "actual_read_tool_call_count": 3
+  }
+}

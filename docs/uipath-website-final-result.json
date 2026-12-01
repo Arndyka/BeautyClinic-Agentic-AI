@@ -1,0 +1,64 @@
+{
+  "verified_at": "2026-12-01T22:28:24.329027+07:00",
+  "result": "PASS",
+  "source": "authenticated local HTTP, real UiPath debug runner",
+  "checks": [
+    {
+      "scenario": "products",
+      "result": "PASS",
+      "receipt": {
+        "backend": "uipath",
+        "status": "Completed",
+        "instance_id": "f8d72643-de7d-4e7d-a390-5ced28155e87",
+        "flow_sha256": "fb3d3094e4259d14cea4564d0ac7757c22a0a45b8264f0f77804f5917a90ba56"
+      },
+      "selected_product_ids": [
+        "p-moisture",
+        "p-sunscreen"
+      ],
+      "selected_slot_ids": [],
+      "booking_unchanged": true,
+      "reply_characters": 895
+    },
+    {
+      "scenario": "slots",
+      "result": "PASS",
+      "receipt": {
+        "backend": "uipath",
+        "status": "Completed",
+        "instance_id": "99b2a651-a836-4b6e-b8f8-c0219613e654",
+        "flow_sha256": "fb3d3094e4259d14cea4564d0ac7757c22a0a45b8264f0f77804f5917a90ba56"
+      },
+      "selected_product_ids": [],
+      "selected_slot_ids": [
+        "dr-ayu_2026-12-02_0900",
+        "dr-bima_2026-12-02_0900",
+        "dr-ayu_2026-12-02_0930",
+        "dr-bima_2026-12-02_0930",
+        "dr-ayu_2026-12-02_1000",
+        "dr-bima_2026-12-02_1000",
+        "dr-ayu_2026-12-02_1030",
+        "dr-bima_2026-12-02_1030",
+        "dr-ayu_2026-12-02_1100",
+        "dr-bima_2026-12-02_1100",
+        "dr-ayu_2026-12-02_1130",
+        "dr-bima_2026-12-02_1130",
+        "dr-ayu_2026-12-02_1300",
+        "dr-bima_2026-12-02_1300",
+        "dr-ayu_2026-12-02_1330",
+        "dr-bima_2026-12-02_1330"
+      ],
+      "booking_unchanged": true,
+      "reply_characters": 748
+    }
+  ],
+  "limits": [
+    "Demo data only",
+    "No payment or booking was created",
+    "Tool execution detail is inspected separately in UiPath"
+  ],
+  "private_fields_removed": [
+    "solution_id"
+  ],
+  "credentials_included": false
+}

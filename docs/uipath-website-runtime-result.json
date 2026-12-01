@@ -1,0 +1,54 @@
+{
+  "verified_at": "2026-12-01T22:23:25.103078+07:00",
+  "result": "PASS",
+  "source": "authenticated local HTTP, real UiPath debug runner",
+  "checks": [
+    {
+      "scenario": "products",
+      "result": "PASS",
+      "receipt": {
+        "backend": "uipath",
+        "status": "Completed",
+        "instance_id": "17655a0c-85de-4b91-9b0c-7505415fcaa7",
+        "flow_sha256": "1465f4d6a7ef3376f0f140ffce47952025906c304d8b42a8e524cbdd9caf0a48"
+      },
+      "selected_product_ids": [
+        "p-moisture",
+        "p-sunscreen"
+      ],
+      "selected_slot_ids": [],
+      "booking_unchanged": true,
+      "reply_characters": 846
+    },
+    {
+      "scenario": "slots",
+      "result": "PASS",
+      "receipt": {
+        "backend": "uipath",
+        "status": "Completed",
+        "instance_id": "bc397760-1d55-47dd-9402-d469e4c7075e",
+        "flow_sha256": "1465f4d6a7ef3376f0f140ffce47952025906c304d8b42a8e524cbdd9caf0a48"
+      },
+      "selected_product_ids": [],
+      "selected_slot_ids": [
+        "dr-ayu_2026-12-02_0900",
+        "dr-bima_2026-12-02_0900",
+        "dr-ayu_2026-12-02_0930",
+        "dr-bima_2026-12-02_0930",
+        "dr-ayu_2026-12-02_1000",
+        "dr-bima_2026-12-02_1000"
+      ],
+      "booking_unchanged": true,
+      "reply_characters": 518
+    }
+  ],
+  "limits": [
+    "Demo data only",
+    "No payment or booking was created",
+    "Tool execution detail is inspected separately in UiPath"
+  ],
+  "private_fields_removed": [
+    "solution_id"
+  ],
+  "credentials_included": false
+}

@@ -1,0 +1,38 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Beauty_Clinic",
+    "kind": "process",
+    "type": "flow",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "273326cb-5e47-4868-aea6-e05774d854e8",
+    "dependencies": [
+      {
+        "kind": "package",
+        "name": "Beauty_Clinic"
+      }
+    ],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "runtimeProfile": "Standard",
+      "type": "Flow",
+      "name": "Beauty_Clinic",
+      "package": {
+        "key": "e1f634c3-2395-4f1f-9108-2590cbf9f7aa"
+      },
+      "targetFrameworkValue": "Portable",
+      "retentionAction": "Delete",
+      "retentionPeriod": 30,
+      "staleRetentionAction": "Delete",
+      "staleRetentionPeriod": 180
+    },
+    "locks": [],
+    "key": "adf765cd-cc8d-422b-8b99-f8587065a1a4",
+    "files": []
+  }
+}

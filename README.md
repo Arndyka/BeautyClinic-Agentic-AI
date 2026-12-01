@@ -1,4 +1,58 @@
-# BeautyClinic Agentic AI
+# BeautyClinic Agentic AI — UiPath
+
+Proyek tugas besar kelompok tiga orang untuk konsultasi, rekomendasi perawatan dan produk, serta manajemen slot klinik kecantikan. **Versi utama sekarang memakai UiPath Maestro**, Azure OpenAI, backend Python, SQLite, dan website dengan akses user/admin.
+
+[Demo browser](https://arndyka.github.io/BeautyClinic-Agentic-AI/) · [Panduan UiPath](docs/uipath-guide.md) · [Tutorial pembuatan dan rekaman](docs/tutorial-uipath-v5.md) · [Lembar konfigurasi node](docs/uipath-node-worksheet.md) · [Bukti pengujian UiPath](docs/uipath-verification.md)
+
+## Mulai di komputer ini
+
+Klik dua kali **`uipath/start-uipath.bat`**, lalu buka **http://127.0.0.1:8766**. Launcher memakai database demo UiPath terpisah. Login `beauty.user` atau `beauty.admin`; password demo keduanya `admin123`. Admin dapat membuka Panel Klinik. Gunakan data fiktif.
+
+Alur chat: website → backend menyiapkan snapshot → UiPath Cloud menjalankan Flow dan Autonomous Agent → Azure OpenAI dan tiga alat baca → hasil kembali ke website. Tombol rekomendasi menyaring katalog dengan aturan Python. Reservasi dibuat hanya setelah pengunjung mengonfirmasi dan backend memeriksa ulang slot, stok, dan anggaran.
+
+**GitHub Pages adalah demo browser mandiri.** Halaman tersebut tidak memanggil UiPath, Azure, atau backend lokal. Rekam integrasi AI dari alamat lokal 8766 dan panel Executions UiPath. Mode pada header menyatakan konfigurasi; keberhasilan tiap panggilan dibuktikan oleh hasil dan identitas eksekusinya.
+
+## Instalasi pada komputer lain
+
+1. Siapkan Python 3.10+, Node.js, VS Code dengan extension UiPath Maestro, serta akun UiPath yang dapat menjalankan Maestro dan Agents.
+2. Buka solusi **`uipath/Beauty_Clinic/Beauty_Clinic.uipx`** melalui extension, lalu masuk ke tenant sendiri.
+3. Ikuti [konfigurasi Azure](docs/uipath-azure.md), pilih koneksi model pada Autonomous Agent, dan simpan. Template GitHub tidak berisi API key atau binding koneksi akun pembuat.
+4. Jalankan `uipath/start-uipath.bat -Check` untuk memeriksa path. Perintah ini tidak membuktikan login atau akses cloud.
+5. Jalankan `uipath/start-uipath.bat`. Jika memakai solusi di lokasi lain, tambahkan `-ProjectDirectory "C:\path\solusi\Beauty_Clinic"`, yaitu folder yang berisi `project.uiproj`.
+
+Di komputer pengembangan, file privat `.runtime/uipath/project-path.txt` dapat menunjuk project yang sudah terhubung ke Azure. File ini tidak ikut Git maupun paket pengumpulan. Tanpa override atau pointer, launcher menggunakan template dalam repository. Detail penyiapan, batas eksekusi, dan pemicu tersedia pada [panduan UiPath](docs/uipath-guide.md).
+
+## Materi tugas besar versi 5
+
+- [Panduan dan naskah Word](docs/artifacts/Panduan_dan_Naskah_Video_BeautyClinic_UiPath_v5.docx) dan [TXT](docs/artifacts/Panduan_dan_Naskah_Video_BeautyClinic_UiPath_v5.txt).
+- [Presentasi PowerPoint](docs/artifacts/Presentasi_BeautyClinic_UiPath_v5.pptx).
+- [Narasi siap baca](docs/artifacts/Narasi_BeautyClinic_UiPath_v5.txt) dan [checklist rekaman](docs/artifacts/Checklist_Rekaman_BeautyClinic_UiPath_v5.txt).
+- [Empat Flow sumber](uipath/Beauty_Clinic), [script node](uipath/scripts), dan [lembar perakitan](docs/uipath-node-worksheet.md).
+
+Tutorial mengikuti **UiPath Maestro Flow di VS Code**: tambah node, seret posisi, sambungkan output ke input, pasang Flow tools, isi parameter dan variabel, lalu Run Debug. Ini berbeda dari activity XAML UiPath Studio Desktop. Panduan adalah bahan membuat rekaman layar baru; bukan klaim bahwa video penggunaan UiPath telah direkam.
+
+Anggota yang diketahui: **Angel Lastriani Munthe — 101012580020**. Dua anggota lainnya masih berupa kolom isian. Aspek monetisasi berupa usulan jasa implementasi/pemeliharaan untuk klinik dan pengukuran cross-selling relevan. Produk tambahan opsional; nilai reservasi simulasi bukan pendapatan nyata. Pengumpulan video, presentasi, dan file proyek: **7 Desember 2026, 12.00 WIB**.
+
+## Pengujian dan batas prototipe
+
+```powershell
+python -m unittest test_server -v
+python -m unittest discover -s tests -p test_auth.py -v
+python -m unittest discover -s tests -p test_uipath_adapter.py -v
+```
+
+Tes tersebut berjalan tanpa inference cloud. [Laporan UiPath](docs/uipath-verification.md) membedakan validasi struktur, tes otomatis, dan eksekusi cloud nyata. Kesalahan model atau Flow ditampilkan sebagai kegagalan; tidak diganti diam-diam dengan jawaban simulasi.
+
+Nama klinik, tenaga konsultasi, produk, dan harga adalah data contoh. Sistem tidak mendiagnosis, memberikan resep, menyetujui tindakan medis, memproses pembayaran, atau mengirim produk nyata. Akun demo dipakai bersama, bukan identitas pasien individual. Snapshot slot bukan penguncian slot. File `.env`, `.uipath`, `.flow-debug`, runtime, dan database tidak boleh disertakan dalam materi publik.
+
+## Arsip n8n dan materi sebelumnya
+
+Workflow n8n, Docker Compose, serta materi versi 2–4 dipertahankan untuk referensi. Versi lama berjalan pada 8765; versi UiPath menggunakan 8766. Panduan lama tidak menggambarkan arsitektur UiPath saat ini.
+
+<details>
+<summary>Buka dokumentasi implementasi n8n sebelumnya</summary>
+
+## BeautyClinic versi n8n
 
 Prototipe tugas besar untuk kelompok tiga orang: penjadwalan konsultasi klinik kecantikan, informasi rekomendasi perawatan, manajemen slot, dan penawaran produk tambahan sesuai kebutuhan pengunjung.
 
@@ -208,3 +262,5 @@ Prototipe hanya untuk komputer lokal dan data fiktif. Login dua akun demo sudah 
 - Pengumpulan video tutorial pembuatan, presentasi, dan file proyek: 7 Desember 2026 pukul 12.00 WIB; link mengikuti pemberitahuan dosen.
 - Presentasi: 7–22 Desember 2026 sesuai hasil undian.
 - Angel Lastriani Munthe (101012580020) sudah dicantumkan; nama/NIM dua anggota lain dan nama dosen/mata kuliah masih perlu dilengkapi. Bukti API nyata tersedia pada laporan 1 Desember. Validasi klinik dan pengumpulan tugas belum dilakukan; jangan mengklaim persetujuan atau pengujian di luar bukti yang tersedia.
+
+</details>

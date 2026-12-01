@@ -1,0 +1,49 @@
+{
+  "$resourceType": "tool",
+  "type": "flow",
+  "id": "2b335c4d-64b3-46e8-bbad-59f04b7b7cca",
+  "name": "get_available_slots",
+  "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot.",
+  "location": "solution",
+  "referenceKey": "818d2a88-eb82-406c-b090-814849774bd8",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "type": "object",
+        "description": "Snapshot otoritatif yang terikat oleh workflow."
+      }
+    },
+    "required": [
+      "payload"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "description": "Baca slot yang tersedia pada tanggal snapshot. Ini bukan penguncian atau pemesanan slot."
+      }
+    }
+  },
+  "settings": {
+    "timeout": 30,
+    "maxAttempts": 1
+  },
+  "properties": {
+    "processName": "Clinic_Read_Slots",
+    "folderPath": "solution_folder"
+  },
+  "argumentProperties": {
+    "$['payload']": {
+      "variant": "argument",
+      "argumentPath": "$['availabilityData']",
+      "isSensitive": false
+    }
+  },
+  "isEnabled": true,
+  "guardrail": {
+    "policies": []
+  }
+}

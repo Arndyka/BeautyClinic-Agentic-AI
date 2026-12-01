@@ -84,9 +84,9 @@ async function loadSlots(context='booking'){
  }catch(error){if(!error.stale)empty(target,error.message);}
 }
 function showMode(mode){
- const labels={browser_demo:'Demo browser · bukan AI/n8n aktif',n8n_simulation:'n8n · workflow simulasi',n8n_ai:'n8n · konfigurasi AI',live:'Mode AI · konfigurasi API',ai:'Mode AI · konfigurasi API',live_ai:'Mode AI · konfigurasi API',simulation:'Simulasi lokal · tanpa model AI'};
- $('mode-badge').textContent=labels[mode]||'Mode belum dikenal';$('mode-badge').classList.toggle('live',['live','ai','live_ai','n8n_ai'].includes(mode));
- if(!browserDemo)$('runtime-description').textContent=mode.startsWith('n8n_')?'Backend lokal menggunakan alur n8n. Label mode menunjukkan konfigurasi; respons berhasil dan jejak aktivitas menunjukkan eksekusi. Data demo tersimpan di database lokal, bukan klinik nyata.':'Aplikasi berjalan melalui backend lokal. Mode simulasi memakai aturan; mode AI memerlukan konfigurasi API. Tidak ada reservasi klinik atau pembayaran nyata.';
+ const labels={browser_demo:'Demo browser · tanpa koneksi AI',uipath_ai:'UiPath Maestro · konfigurasi AI',n8n_simulation:'n8n · workflow simulasi',n8n_ai:'n8n · konfigurasi AI',live:'Mode AI · konfigurasi API',ai:'Mode AI · konfigurasi API',live_ai:'Mode AI · konfigurasi API',simulation:'Simulasi lokal · tanpa model AI'};
+ $('mode-badge').textContent=labels[mode]||'Mode belum dikenal';$('mode-badge').classList.toggle('live',['live','ai','live_ai','n8n_ai','uipath_ai'].includes(mode));
+ if(!browserDemo)$('runtime-description').textContent=mode==='uipath_ai'?'Asisten diproses melalui UiPath Maestro dengan data katalog dan slot dari aplikasi lokal. Jejak respons menampilkan hasil eksekusi. Reservasi diperiksa kembali saat dikonfirmasi dan tersimpan sebagai simulasi.':mode.startsWith('n8n_')?'Backend lokal menggunakan alur n8n. Label mode menunjukkan konfigurasi; respons berhasil dan jejak aktivitas menunjukkan eksekusi. Data demo tersimpan di database lokal, bukan klinik nyata.':'Aplikasi berjalan melalui backend lokal. Mode simulasi memakai aturan; mode AI memerlukan konfigurasi API. Tidak ada reservasi klinik atau pembayaran nyata.';
 }
 function summaryRow(label,value,strong=false){const row=element('div','summary-row'+(strong?' total':''));row.append(element('span','',label),element(strong?'strong':'span','',value));return row;}
 function prepareBooking(){
@@ -183,8 +183,8 @@ $('logout-button').addEventListener('click',async()=>{
 });
 async function initialize(){
  if(browserDemo){
-  $('login-runtime-note').textContent='Demo GitHub Pages · akun dan peran disimulasikan di browser, bukan autentikasi server. Tidak terhubung ke n8n atau LLM.';
-  $('runtime-description').textContent='Demo browser: data tersimpan di browser/perangkat ini dan tidak dibagikan antarperangkat. Akun merupakan simulasi peran, bukan autentikasi server. Bukan n8n atau AI aktif. Gunakan nama dan data contoh.';
+  $('login-runtime-note').textContent='Demo GitHub Pages · akun dan peran disimulasikan di browser, bukan autentikasi server. Tidak terhubung ke UiPath, n8n, atau LLM.';
+  $('runtime-description').textContent='Demo browser: data tersimpan di browser/perangkat ini dan tidak dibagikan antarperangkat. Akun merupakan simulasi peran, bukan autentikasi server. UiPath, n8n, dan AI tidak aktif pada demo ini. Gunakan nama dan data contoh.';
   document.querySelector('[data-tab="admin"] span:last-child').firstChild.textContent='Panel Simulasi';document.querySelector('[data-tab="admin"] small').textContent='Data browser ini saja';
   document.querySelector('#tab-admin h1').textContent='Panel Simulasi Browser';document.querySelector('#tab-admin .page-intro p').textContent='Kelola reservasi dan slot fiktif pada browser ini melalui peran admin demo.';
   document.querySelector('.trace-box summary').textContent='Langkah simulasi browser';

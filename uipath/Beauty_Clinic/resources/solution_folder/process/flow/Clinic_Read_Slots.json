@@ -1,0 +1,38 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Clinic_Read_Slots",
+    "kind": "process",
+    "type": "flow",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "1cc757b4-bc01-4d0b-9c1b-8567000bead5",
+    "dependencies": [
+      {
+        "kind": "package",
+        "name": "Clinic_Read_Slots"
+      }
+    ],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "runtimeProfile": "Standard",
+      "type": "Flow",
+      "name": "Clinic_Read_Slots",
+      "package": {
+        "key": "69195021-6974-4f81-a81c-9445eaf95b5e"
+      },
+      "targetFrameworkValue": "Portable",
+      "retentionAction": "Delete",
+      "retentionPeriod": 30,
+      "staleRetentionAction": "Delete",
+      "staleRetentionPeriod": 180
+    },
+    "locks": [],
+    "key": "818d2a88-eb82-406c-b090-814849774bd8",
+    "files": []
+  }
+}

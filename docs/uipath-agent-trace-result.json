@@ -1,0 +1,122 @@
+{
+  "schema_version": "beautyclinic.uipath.trace.v1",
+  "verified_at": "2026-12-01T22:26:46.100483+07:00",
+  "scope": "Inner model and read-tool spans from two completed website chat executions",
+  "retrieval": {
+    "read_only": true,
+    "official_auth_sdk": true,
+    "official_flow_trace_endpoint": true,
+    "new_model_runs_triggered": 0
+  },
+  "model_evidence": {
+    "configured_provider": "AzureOpenAi",
+    "configured_catalog_model_is_byo": true,
+    "configuration_receipt": "uipath-azure-config-result.json",
+    "actual_model_used": "gpt-5.4-mini-2026-03-17",
+    "actual_deployment_used": "gpt-5.4-mini-TaskForce",
+    "actual_model_and_deployment_match_configured_byo": true,
+    "provider_is_explicit_in_model_span": false
+  },
+  "runs": [
+    {
+      "scenario": "products",
+      "instance_id": "17655a0c-85de-4b91-9b0c-7505415fcaa7",
+      "process_status": "Completed",
+      "span_count": 19,
+      "llm_call_count": 2,
+      "model_run_count": 2,
+      "read_tool_call_count": 1,
+      "model_runs": [
+        {
+          "span_id": "3747e450aab5bcf2",
+          "otel_status_raw": 1,
+          "prompt_tokens": 4262,
+          "completion_tokens": 527,
+          "cached_tokens": 3456,
+          "request_latency_raw": 2648,
+          "is_blocked_metadata": true
+        },
+        {
+          "span_id": "ca88d0da868204e2",
+          "otel_status_raw": 1,
+          "prompt_tokens": 4802,
+          "completion_tokens": 220,
+          "cached_tokens": 3968,
+          "request_latency_raw": 2475,
+          "is_blocked_metadata": true
+        }
+      ],
+      "request_latency_unit_verified": false,
+      "tools": [
+        {
+          "name": "recommend_products",
+          "span_id": "666a3325530dcd1b",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": false
+        }
+      ],
+      "child_flows": [
+        {
+          "name": "Clinic_Recommend_Products",
+          "job_id": "28acd165-ceb4-4110-9c1e-f7c4c60e1237",
+          "otel_status_raw": 1
+        }
+      ]
+    },
+    {
+      "scenario": "slots",
+      "instance_id": "bc397760-1d55-47dd-9402-d469e4c7075e",
+      "process_status": "Completed",
+      "span_count": 19,
+      "llm_call_count": 2,
+      "model_run_count": 2,
+      "read_tool_call_count": 1,
+      "model_runs": [
+        {
+          "span_id": "d72bb32cf27853b4",
+          "otel_status_raw": 1,
+          "prompt_tokens": 4246,
+          "completion_tokens": 914,
+          "cached_tokens": 3456,
+          "request_latency_raw": 3464,
+          "is_blocked_metadata": true
+        },
+        {
+          "span_id": "cb34d6d5ba28a931",
+          "otel_status_raw": 1,
+          "prompt_tokens": 5173,
+          "completion_tokens": 293,
+          "cached_tokens": 3968,
+          "request_latency_raw": 2153,
+          "is_blocked_metadata": true
+        }
+      ],
+      "request_latency_unit_verified": false,
+      "tools": [
+        {
+          "name": "get_available_slots",
+          "span_id": "ac292967a7cc0773",
+          "otel_status_raw": 1,
+          "output_payload_recorded_nonempty": false
+        }
+      ],
+      "child_flows": [
+        {
+          "name": "Clinic_Read_Slots",
+          "job_id": "70255a95-daf9-40fc-ae33-9bae75d8a292",
+          "otel_status_raw": 1
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Tool-call and child-process spans prove invocation and completion. Their recorded output/result objects are empty; tool output contents are not verified by this trace receipt.",
+    "Model spans report isBlocked=true alongside completed status and token counts. The meaning of this metadata flag was not established; it is preserved without treating it as an execution failure."
+  ],
+  "redaction": {
+    "endpoint_included": false,
+    "credential_or_api_key_included": false,
+    "connection_or_asset_ids_included": false,
+    "raw_payload_or_prompts_included": false
+  }
+}

@@ -21,6 +21,8 @@ jobs:
         run: python -m unittest test_server -v
       - name: Verify login and access roles
         run: python -m unittest discover -s tests -p 'test_auth.py' -v
+      - name: Verify UiPath bridge without cloud calls
+        run: python -m unittest discover -s tests -p 'test_uipath_adapter.py' -v
       - name: Verify Azure configuration without provider calls
         run: python -m unittest discover -s tests -p 'test_configure_azure.py' -v
       - name: Check browser JavaScript
@@ -29,6 +31,9 @@ jobs:
       - name: Validate workflow JSON
         run: |
           python -c "import json,pathlib; files=list(pathlib.Path('n8n').glob('*.json')); assert files; [json.loads(p.read_text(encoding='utf-8-sig')) for p in files]; print('Validated', len(files), 'n8n workflow files')"
+      - name: Parse exported UiPath files
+        run: |
+          python -c "import json,pathlib; root=pathlib.Path('uipath/Beauty_Clinic'); files=[p for p in root.rglob('*') if p.suffix in ('.json','.flow','.uiproj','.uipx')]; assert len(list(root.rglob('*.flow')))==4; [json.loads(p.read_text(encoding='utf-8-sig')) for p in files]; print('Parsed',len(files),'UiPath files; execution requires authenticated UiPath Cloud')"
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify

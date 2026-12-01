@@ -1,0 +1,39 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Clinic_Read_Catalog",
+    "kind": "process",
+    "type": "flow",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "5bd1bc7d-919d-4cad-8284-b515b64a227b",
+    "dependencies": [
+      {
+        "kind": "package",
+        "name": "Clinic_Read_Catalog"
+      }
+    ],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "runtimeProfile": "Standard",
+      "type": "Flow",
+      "name": "Clinic_Read_Catalog",
+      "package": {
+        "key": "86b1bc9d-d49e-4c28-a703-fe39c76da444"
+      },
+      "packageName": "Beauty_Clinic.flow.Clinic_Read_Catalog",
+      "targetFrameworkValue": "Portable",
+      "retentionAction": "Delete",
+      "retentionPeriod": 30,
+      "staleRetentionAction": "Delete",
+      "staleRetentionPeriod": 180
+    },
+    "locks": [],
+    "key": "811953f8-f366-49ba-b5d0-106d755d4b48",
+    "files": []
+  }
+}

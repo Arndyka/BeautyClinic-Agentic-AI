@@ -1,0 +1,27 @@
+{
+  "DocVersion": "1.0.0",
+  "StudioMinVersion": "2025.10.0",
+  "SolutionId": "6a13e26b-f5af-4fd2-482c-08df4c879216",
+  "Projects": [
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Beauty_Clinic/project.uiproj",
+      "Id": "273326cb-5e47-4868-aea6-e05774d854e8"
+    },
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Clinic_Read_Catalog/project.uiproj",
+      "Id": "5bd1bc7d-919d-4cad-8284-b515b64a227b"
+    },
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Clinic_Recommend_Products/project.uiproj",
+      "Id": "39a6ce13-a29e-4500-943a-e62abac721f1"
+    },
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Clinic_Read_Slots/project.uiproj",
+      "Id": "1cc757b4-bc01-4d0b-9c1b-8567000bead5"
+    }
+  ]
+}

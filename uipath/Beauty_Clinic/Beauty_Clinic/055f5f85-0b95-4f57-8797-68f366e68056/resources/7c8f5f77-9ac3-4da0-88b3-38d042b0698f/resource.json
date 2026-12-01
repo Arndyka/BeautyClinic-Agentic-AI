@@ -1,0 +1,49 @@
+{
+  "$resourceType": "tool",
+  "type": "flow",
+  "id": "7c8f5f77-9ac3-4da0-88b3-38d042b0698f",
+  "name": "recommend_products",
+  "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang.",
+  "location": "solution",
+  "referenceKey": "82ca8932-93ee-465a-9ca7-7ef5e8923279",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "type": "object",
+        "description": "Snapshot otoritatif yang terikat oleh workflow."
+      }
+    },
+    "required": [
+      "payload"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "description": "Baca produk yang sudah lolos filter profil, anggaran, stok, dan persetujuan. Kembalikan budget_summary tanpa menghitung ulang."
+      }
+    }
+  },
+  "settings": {
+    "timeout": 30,
+    "maxAttempts": 1
+  },
+  "properties": {
+    "processName": "Clinic_Recommend_Products",
+    "folderPath": "solution_folder"
+  },
+  "argumentProperties": {
+    "$['payload']": {
+      "variant": "argument",
+      "argumentPath": "$['recommendationData']",
+      "isSensitive": false
+    }
+  },
+  "isEnabled": true,
+  "guardrail": {
+    "policies": []
+  }
+}

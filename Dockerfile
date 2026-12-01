@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 RUN useradd --create-home --uid 10001 clinic && mkdir -p /app/data && chown clinic:clinic /app/data
-COPY --chown=clinic:clinic server.py /app/server.py
+COPY --chown=clinic:clinic server.py uipath_adapter.py /app/
 COPY --chown=clinic:clinic static/ /app/static/
 USER clinic
 EXPOSE 8765
