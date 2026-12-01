@@ -1,0 +1,191 @@
+NASKAH NARASI VIDEO BEAUTYCLINIC VERSI 4
+Siap baca untuk 17 adegan | Target video sekitar 30 menit termasuk demonstrasi
+Isi dua nama/NIM dan kontribusi aktual sebelum merekam. Jangan membacakan placeholder.
+Petunjuk layar, perintah dan pengambilan gambar ada pada Panduan_dan_Naskah_Video_BeautyClinic_v4.
+
+ADEGAN 1 PEMBUKAAN DAN ANGGOTA
+Waktu 00.00–01.00. Pembicara Angel. Tampilkan judul dan nama tiga anggota; kamera boleh memenuhi layar pada pembukaan lalu mengecil ketika masuk demo.
+
+Halo, kami dari kelompok [nomor kelompok]. Saya Angel Lastriani Munthe, NIM 101012580020, bersama [nama anggota kedua dan NIM] serta [nama anggota ketiga dan NIM]. Pada video ini kami menjelaskan pembuatan BeautyClinic, aplikasi konsultasi dan penjadwalan klinik kecantikan dengan rekomendasi produk tambahan.
+
+Tutorial ini mencakup antarmuka website, backend dan database, akses user serta admin, workflow n8n, dan koneksi model Azure. Kami juga menunjukkan pengujian dan cara memublikasikan demo. Seluruh klinik, dokter, produk dan transaksi yang digunakan merupakan data contoh untuk tugas besar. Bagian yang kami peragakan adalah rekonstruksi implementasi agar alurnya bisa dipelajari dan dijalankan kembali.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 2 MASALAH DAN MODEL BISNIS
+Waktu 01.00–02.30. Pembicara Angel. Tampilkan satu slide masalah, lalu alur pengunjung sampai reservasi.
+
+Masalah yang ingin kami bantu adalah pertanyaan pengunjung yang berulang, pemilihan jadwal, serta pemberian informasi produk yang sesuai kebutuhan. Pengunjung tidak selalu ingin membeli produk. Karena itu aplikasi tetap menyediakan konsultasi tanpa mewajibkan pembelian tambahan.
+
+Untuk memenuhi ketentuan proyek kelompok yang terkait menghasilkan uang dari Agentic AI, model bisnis yang kami usulkan adalah jasa implementasi dan pemeliharaan aplikasi bagi klinik. Sebagai ilustrasi, biaya pemasangan dapat diasumsikan satu juta lima ratus ribu rupiah per klinik, dan pemeliharaan lima ratus ribu rupiah per bulan. Untuk tiga klinik, ilustrasinya empat juta lima ratus ribu rupiah pemasangan dan satu juta lima ratus ribu rupiah pendapatan bulanan sebelum biaya server, API, dukungan dan pajak. Ini asumsi untuk diskusi, bukan pendapatan yang sudah kami terima atau harga pasar yang sudah divalidasi.
+
+Manfaat cross-selling bagi klinik juga perlu diukur. Produk yang masuk reservasi belum berarti dibayar. Pada prototipe ini, nilai reservasi ditampilkan sebagai nilai simulasi dan pendapatan aktual belum dicatat.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 3 ARSITEKTUR APLIKASI
+Waktu 02.30–04.00. Pembicara Angel. Tampilkan diagram sederhana dan tiga mode aplikasi.
+
+Browser menampilkan halaman yang dibuat dengan HTML, CSS dan JavaScript. Ketika pengguna mengisi formulir atau mengonfirmasi reservasi pada aplikasi lokal, JavaScript mengirim request ke backend Python. Backend memeriksa aturan dan menggunakan SQLite untuk menyimpan data.
+
+Untuk percakapan AI, backend terlebih dahulu memeriksa preferensi pengunjung dan batas klinis. Permintaan yang sesuai diteruskan ke n8n. Di dalam n8n, AI Agent menggunakan model Azure untuk memilih alat baca, memperoleh hasilnya, lalu menyusun jawaban dalam bahasa Indonesia. Alat yang tersedia adalah pembacaan katalog, rekomendasi produk dan pencarian slot.
+
+Agent tidak memiliki alat untuk membuat reservasi atau pembayaran. Pengunjung tetap memilih dan mengonfirmasi melalui aplikasi. Website GitHub Pages memperagakan antarmuka dengan data browser dan tidak memanggil Azure. Jadi pada video ini, bukti pemakaian model akan kami tunjukkan dari aplikasi lokal.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 4 PERSIAPAN PROYEK DAN STRUKTUR FILE
+Waktu 04.00–06.00. Pembicara Angel. Rekam editor dan terminal dengan font besar.
+
+Kami mulai dengan menyiapkan sumber proyek yang dapat direproduksi. Repository ini berisi kode aplikasi dan dokumentasi. Git clone mengambil sumber yang sudah tersedia; setelah itu kami akan menjelaskan bagaimana setiap modul dibentuk dan saling terhubung.
+
+Folder static berisi index.html, style.css dan app.js untuk antarmuka, serta browser-demo.js untuk demo mandiri di GitHub Pages. File server.py memuat API, aturan bisnis, autentikasi dan akses database. Folder n8n berisi generator workflow, template JSON dan helper konfigurasi Azure. Dockerfile dan compose.yaml menyiapkan layanan lokal, sedangkan folder tests berisi pengujian. File .env.example adalah contoh konfigurasi tanpa credential pribadi. Nilai rahasia hanya dimasukkan pada .env lokal di luar rekaman.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 5 MENYUSUN HALAMAN HTML
+Waktu 06.00–08.00. Pembicara Angel. Fokus pada struktur form dan panel.
+
+Tahap pertama antarmuka adalah menentukan informasi yang perlu diisi dan hasil yang ingin dilihat. Kami membagi halaman menjadi login, konsultasi, reservasi milik akun, serta panel klinik untuk admin. Form konsultasi menampung keluhan, jenis kulit, anggaran produk, alergi dan kategori produk yang sudah dimiliki.
+
+Pada contoh ini, label Jenis kulit terhubung dengan input menggunakan id yang sama. Struktur seperti ini membuat halaman lebih mudah digunakan dan memberi JavaScript penanda elemen yang jelas. Kami memakai elemen form agar tombol submit dan penggunaan keyboard mengikuti perilaku browser.
+
+Setelah struktur dasar disusun, kami menambahkan area hasil rekomendasi, pilihan slot, dan dialog konfirmasi. Data belum disimpan hanya karena pengguna mengeklik suatu produk atau jam. Penyimpanan baru terjadi setelah ringkasan reservasi diperiksa dan dikonfirmasi.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 6 MENGATUR TAMPILAN CSS
+Waktu 08.00–09.00. Pembicara Angel. Rekam berdampingan kode CSS dan browser bila teks tetap terbaca.
+
+CSS mengatur jarak, warna, ukuran huruf dan susunan komponen. Halaman konsultasi memakai ruang yang berbeda untuk profil dan hasil supaya pengunjung bisa mengikuti langkah secara berurutan. Tombol utama dibuat mudah dibedakan dari tindakan tambahan.
+
+Untuk layar kecil, media query mengubah tata letak agar form dan kartu tidak saling menutupi. Kami juga mempertahankan label, indikator fokus keyboard dan pesan kesalahan. Di sini kami memperkecil layar untuk memeriksa apakah teks, tombol login, serta navigasi akun tetap terlihat tanpa perlu menggulir ke samping.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 7 MENGHUBUNGKAN JAVASCRIPT DAN API
+Waktu 09.00–11.00. Pembicara Angel. Rekam static/app.js dengan pencarian nama fungsi.
+
+JavaScript menghubungkan aksi pengguna dengan data aplikasi. Fungsi profile membaca isian form. Fungsi request mengirim permintaan JSON ke backend lokal dan membaca hasil atau pesan kesalahannya. RenderProducts menampilkan pilihan produk tanpa memilihkannya secara otomatis.
+
+Dua tombol ini memiliki jalur berbeda. Lihat rekomendasi saya memanggil endpoint recommend yang menjalankan aturan aplikasi. Tombol Kirim pada chat memanggil endpoint chat, yang dapat menuju n8n dan Azure ketika mode AI aktif. Pemisahan ini membuat hasil aturan dan percakapan model tidak tercampur dalam penjelasan.
+
+Saat pengguna memilih tanggal, loadSlots memuat jadwal yang tersedia. PrepareBooking membuat ringkasan untuk ditinjau. Setelah konfirmasi, backend menerima pilihan tersebut dan tetap menghitung ulang total. Ketika logout atau sesi berakhir, state dan tampilan privat dibersihkan. Respons lama yang datang setelah pergantian akun juga diabaikan agar tidak mengisi kembali panel pengguna sebelumnya.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 8 MEMBUAT BACKEND DAN DATABASE
+Waktu 11.00–13.00. Pembicara anggota 2. Rekam server.py dan skema tabel.
+
+Backend bertugas memeriksa data, bukan sekadar menerima angka dari browser. SQLite menyimpan katalog contoh, slot, akun dan reservasi. Tabel accounts menyimpan identitas dan peran, auth_sessions menyimpan sesi login, sedangkan sessions digunakan sebagai pemilik profil serta data bisnis.
+
+Ketika rekomendasi diminta, backend menyaring produk berdasarkan kebutuhan, anggaran, stok, kategori yang sudah dimiliki dan kebutuhan peninjauan. Saat reservasi dikonfirmasi, harga dan stok dibaca kembali dari database. Nilai total yang dikirim browser tidak dijadikan sumber kebenaran.
+
+Untuk mencegah dua reservasi aktif pada slot yang sama, penyimpanan dilakukan dalam transaksi SQLite dan dilindungi batas unik slot aktif. Request id membantu mencegah pengiriman ulang membuat transaksi ganda. Perubahan jadwal juga dilakukan dalam satu transaksi; bila slot baru tidak tersedia, reservasi awal tetap dipertahankan. Ketika dibatalkan, slot dan stok yang dicadangkan secara simulasi dikembalikan sesuai aturan.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 9 MEMBUAT AKUN USER DAN ADMIN
+Waktu 13.00–14.30. Pembicara anggota 2. Gabungkan kode auth dan demonstrasi singkat login.
+
+Aplikasi memiliki dua akun demo: beauty.user untuk pengunjung dan beauty.admin untuk pengelola, dengan password awal admin123 sesuai kebutuhan demonstrasi. Password lokal disimpan sebagai hash dengan salt, bukan dikembalikan kepada browser.
+
+Setelah login, server menerbitkan sesi yang berlaku delapan jam. Peran diperiksa kembali pada endpoint admin. Jadi menyembunyikan tombol di halaman bukan satu-satunya pembatas. Pengguna biasa yang mencoba API admin ditolak oleh server. Logout mencabut sesi, sementara pemilik reservasi tetap terikat pada akun sehingga dapat dilihat kembali saat login ulang.
+
+Kedua akun ini adalah akun bersama untuk prototipe, belum registrasi pasien per orang. Akun tersebut juga berbeda dari akun pemilik editor n8n. Pada GitHub Pages, login hanya mensimulasikan alur dan peran di browser.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 10 MENJALANKAN LAYANAN DOCKER
+Waktu 14.30–16.00. Pembicara anggota 2. Tampilkan Dockerfile dan compose.yaml terlebih dahulu, lalu terminal.
+
+Docker Compose menyiapkan dua layanan: backend klinik dan n8n. Di dalam jaringan Docker, n8n dapat membaca alat backend melalui nama layanan clinic. Browser tetap membuka alamat lokal komputer. Port aplikasi adalah 8765 dan editor n8n menggunakan 5678.
+
+Helper setup membuat konfigurasi lokal bila belum tersedia. Data disimpan dalam volume terpisah agar tidak hilang hanya karena container diperbarui. Runtime n8n yang dipakai proyek ini dipatok pada versi 2.49.8. ZIP n8n-master yang pernah disediakan berisi source dan tidak menjadi installer yang harus diekstrak ke folder website.
+
+Status container berjalan merupakan langkah awal. Untuk membuktikan agent bekerja, kita tetap perlu menguji percakapan yang benar-benar melewati workflow dan alatnya. Tahap berikutnya adalah menyiapkan workflow tersebut.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 11 MENYUSUN WORKFLOW N8N
+Waktu 16.00–20.00. Pembicara anggota 3. Rekam canvas dan konfigurasi node yang tidak berisi rahasia. Lampiran B memuat parameter rinci.
+
+Workflow dimulai dari Webhook yang menerima pesan dan konteks dari backend. Node Verify context memastikan permintaan berasal dari integrasi yang sah dan konteksnya masih berlaku. Kami tidak membiarkan model menentukan sendiri identitas pengunjung atau memilih sesi pengguna lain.
+
+Setelah verifikasi, AI Agent menerima pesan beserta konteks profil. Model Azure terhubung pada port Chat Model. Tiga HTTP Request Tool dihubungkan pada port Tool: get_catalog, recommend_products, dan get_available_slots. Nama alat dan penjelasannya membantu model memilih data yang diperlukan untuk menjawab.
+
+Tool rekomendasi menggunakan profil yang sudah ditetapkan backend. Tool jadwal menerima tanggal yang diminta dan mengembalikan slot yang tersedia. Tidak ada alat untuk melakukan booking, mengubah stok, atau menjalankan pembayaran. Karena itu agent dapat mencari informasi, tetapi transaksi tetap dilakukan melalui alur konfirmasi aplikasi.
+
+System message meminta agent menjawab dalam bahasa Indonesia, menggunakan data katalog, memanggil alat sebelum menjawab pertanyaan terkait produk atau jadwal, dan menghormati penolakan produk serta anggaran. Ketika total beberapa kandidat melebihi anggaran, kandidat harus dijelaskan sebagai alternatif, bukan paket yang semuanya dapat dibeli.
+
+Hasil akhir agent diformat menjadi JSON yang berisi reply, mode dan request id, kemudian dikirim melalui Respond to Webhook. Backend mencocokkan hasil dengan konteks permintaan dan jejak alat yang benar-benar dijalankan. Inilah bagian agentic pada proyek: model memilih alat, membaca hasilnya dan menyusun jawaban dalam batas yang sudah ditentukan.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 12 MENGHUBUNGKAN AZURE KE N8N
+Waktu 20.00–22.00. Pembicara anggota 3. Tampilkan .env.example dan bagian model pada template publik.
+
+Konfigurasi Azure memerlukan endpoint resource, nama deployment dan API key. Template publik hanya berisi placeholder. Dalam proyek ini, deployment yang telah diuji bernama gpt-5.4-mini-TaskForce. Credential sebenarnya disimpan lokal dan tidak dimasukkan ke halaman website atau repository.
+
+Node Microsoft Foundry Chat Model menggunakan Azure Responses dengan base URL resource yang diikuti openai garis miring v1. Workflow memakai AI Agent versi 3.1 dan node model versi 1.1 yang sesuai dengan runtime proyek. Contoh chat completions dan endpoint preview tidak perlu dicampurkan ke konfigurasi node ini.
+
+Helper tanpa apply memvalidasi konfigurasi dan menyiapkan workflow privat. Dengan apply, helper mengimpor credential dan workflow, memublikasikannya, merestart n8n, lalu mengaktifkan backend dalam mode AI. Langkah konfigurasi ini belum melakukan inference. Pemakaian model terjadi ketika ada chat yang diteruskan ke agent atau smoke test live dijalankan.
+
+Agent dibatasi empat iterasi dan model memiliki batas output. Pembatas tersebut membantu mengendalikan proses, tetapi bukan ukuran biaya pasti. Biaya mengikuti penggunaan akun provider.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 13 DEMO REKOMENDASI DAN CHAT AI
+Waktu 22.00–24.00. Pembicara anggota 3. Gunakan aplikasi lokal dan akun beauty.user.
+
+Saya mengisi profil contoh dan meminta pilihan produk. Hasil pada kartu ini berasal dari aturan backend. Sekarang saya mengirim pertanyaan melalui chat agar permintaan diteruskan ke agent n8n dan model Azure.
+
+Setelah jawaban muncul, saya membuka aktivitas alat. Jejak ini menunjukkan bahwa workflow dijalankan dan alat rekomendasi membaca data backend. Harga yang disebut harus sesuai katalog. Pada contoh harga ini, pelembap sembilan puluh lima ribu dan sunscreen seratus dua puluh ribu berjumlah dua ratus lima belas ribu rupiah. Anggaran produk hanya dua ratus ribu, sehingga keduanya merupakan alternatif dan tidak boleh dianggap muat sebagai satu paket.
+
+Selanjutnya saya meminta jadwal pada tanggal yang tersedia. Agent menggunakan alat pencarian slot untuk memperoleh pilihan jam dan dokter. Jawaban chat memberikan informasi; sampai tahap ini belum ada reservasi yang dibuat.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 14 RESERVASI DAN PANEL ADMIN
+Waktu 24.00–26.00. Pembicara anggota 2. Rekam satu alur yang lengkap dan singkat.
+
+Sekarang saya memilih satu produk tambahan dan slot konsultasi. Sebelum menyimpan, aplikasi menampilkan ringkasan agar pengunjung dapat memeriksa dokter, waktu, layanan, produk dan total. Biaya konsultasi terpisah dari batas anggaran produk.
+
+Setelah saya menekan konfirmasi, backend memeriksa ulang pilihan dan menyimpan reservasi. Di Reservasi Saya, saya dapat melihat kode booking, mengganti jadwal atau membatalkannya. Perubahan ini dilakukan melalui aplikasi, bukan melalui instruksi bebas kepada model.
+
+Berikutnya saya masuk sebagai admin. Panel Klinik memperlihatkan reservasi dan memungkinkan pengelola memblokir slot yang belum terisi. Slot yang memiliki reservasi aktif tidak boleh diblokir. Nilai pada dashboard merupakan nilai reservasi simulasi; belum ada pembayaran atau pendapatan nyata dari demo ini. Setelah demonstrasi, slot latihan saya buka kembali dan reservasi contoh saya batalkan.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 15 PENGUJIAN DAN BATAS HASIL
+Waktu 26.00–27.30. Pembicara anggota 3. Siapkan terminal bersih dan hasil uji yang sudah diketahui lokasinya.
+
+Pengujian kami pisahkan antara aturan backend, akses akun, konfigurasi model dan integrasi nyata. Pada acuan proyek ini, dua puluh tes backend, enam tes autentikasi, serta tujuh tes konfigurasi sudah tercatat lulus. Pemeriksaan antarmuka juga mencakup login, logout, peran admin dan tampilan ponsel. Jika hasil yang baru dijalankan berbeda, angka pada video harus mengikuti hasil tersebut.
+
+Untuk integrasi Azure setelah login, laporan tanggal satu Desember mencatat delapan pemeriksaan lulus, termasuk dua percakapan yang memakai model dan alat backend. Percobaan awal sempat mengalami timeout dan menghasilkan error; pengulangan terkontrol kemudian berhasil. Kami tidak menyamarkan error provider sebagai jawaban simulasi.
+
+Hasil tersebut membuktikan skenario yang diuji, bukan semua kemungkinan jawaban model atau kesiapan sistem untuk klinik nyata. Proyek ini belum melakukan validasi klinis, pembayaran nyata, atau pendaftaran pasien per orang.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 16 PUBLIKASI GITHUB PAGES
+Waktu 27.30–29.00. Pembicara anggota 3. Tampilkan repository, file workflow Actions, tab Actions dan website publik.
+
+Sumber proyek disimpan pada GitHub agar dapat dibagikan dan ditinjau. Sebelum mengunggah, kami memeriksa bahwa credential, file environment, database lokal dan file runtime tidak ikut masuk. Yang dibagikan adalah sumber aplikasi, template workflow, konfigurasi contoh, dokumen dan hasil uji yang tidak memuat rahasia.
+
+GitHub Actions menjalankan pemeriksaan backend, autentikasi dan konfigurasi, lalu menerbitkan folder static ke GitHub Pages. Setelah status berhasil, kami membuka alamat website untuk memeriksa bahwa halaman yang baru benar-benar tersedia.
+
+Pada alamat publik ini, login dan seluruh alur adalah simulasi browser. n8n dan Azure tetap berjalan melalui backend lokal yang tadi kami peragakan. Karena itu deploy halaman berhasil tidak boleh disamakan dengan menempatkan seluruh backend AI di internet.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]
+
+ADEGAN 17 KONTRIBUSI DAN PENUTUP
+Waktu 29.00–30.00. Ketiga anggota dapat tampil bergantian atau bersama pada satu slide.
+
+Dari tutorial ini, kita dapat melihat hubungan antara antarmuka, backend, database, akun, workflow n8n dan model Azure. Agent membantu memperoleh informasi dari alat, sedangkan keputusan transaksi tetap diperiksa aplikasi dan dikonfirmasi pengunjung.
+
+Kontribusi saya, Angel, adalah [isi pekerjaan yang benar-benar dilakukan]. Kontribusi [anggota kedua] adalah [isi pekerjaan aktual]. Kontribusi [anggota ketiga] adalah [isi pekerjaan aktual]. Kami menyiapkan video tutorial, presentasi dan sumber proyek sebagai berkas tugas besar.
+
+Pengembangan berikutnya dapat mencakup validasi katalog bersama klinik, akun pasien per orang dan hosting backend yang sesuai. Fitur tersebut belum kami klaim sudah tersedia. Terima kasih telah menyimak tutorial BeautyClinic.
+
+[Jeda dan selesaikan tindakan layar sebelum pindah adegan.]

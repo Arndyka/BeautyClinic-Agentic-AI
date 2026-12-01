@@ -1,0 +1,97 @@
+CHECKLIST PENGAMBILAN VIDEO BEAUTYCLINIC VERSI 4
+1 Desember 2026 | Untuk tiga anggota | Target sekitar 30 menit
+
+IDENTITAS DAN BERKAS
+[ ] Angel Lastriani Munthe — 101012580020 sudah benar.
+[ ] Nama/NIM anggota 2 dan 3, mata kuliah, dosen, serta nomor kelompok sudah diisi.
+[ ] Pembagian narator dan kontribusi disesuaikan dengan pekerjaan aktual.
+[ ] Siapkan panduan Word, naskah narasi TXT dan folder rekaman di luar repository.
+[ ] Buat subfolder Rekaman_Mentah, Narasi, Aset, dan Hasil_Akhir.
+
+SEBELUM MEREKAM
+[ ] Docker Desktop siap; aplikasi lokal dan n8n dapat dibuka.
+[ ] Health lokal menunjukkan mode n8n_ai jika akan merekam model nyata.
+[ ] Login pemilik n8n selesai di luar rekaman.
+[ ] Tab aplikasi lokal, n8n, GitHub dan editor kode sudah disiapkan.
+[ ] Tutup .env, file password pemilik n8n, cookie, ekspor credential dan tab pribadi.
+[ ] Hanya .env.example berisi placeholder yang ditampilkan pada penjelasan konfigurasi.
+[ ] Jangan merekam docker compose config karena output dapat memuat rahasia.
+[ ] Perbesar teks editor/terminal; matikan notifikasi.
+[ ] Tes rekam 15–20 detik, lalu putar hasil untuk memeriksa suara dan tulisan.
+[ ] Naskah ada pada perangkat kedua atau cetakan, tidak ikut tertangkap layar.
+[ ] OBS memakai sumber layar/jendela dan mikrofon yang benar; kamera opsional tidak menutup kode.
+[ ] Target 1080p 30 fps, atau 720p dengan teks besar bila perangkat perlu.
+
+URUTAN 17 KLIP
+[ ] 01 — Pembukaan 00.00–01.00: judul, tiga anggota, tujuan tutorial.
+[ ] 02 — Bisnis 01.00–02.30: masalah, produk opsional, asumsi jasa dan biaya.
+[ ] 03 — Arsitektur 02.30–04.00: browser, Python, SQLite, n8n, Azure; Pages terpisah.
+[ ] 04 — Persiapan 04.00–06.00: sumber proyek, versi perangkat, struktur folder.
+[ ] 05 — HTML 06.00–08.00: form, label, panel; latihan kode pada folder terpisah.
+[ ] 06 — CSS 08.00–09.00: layout, warna, media query dan lebar ponsel.
+[ ] 07 — JavaScript 09.00–11.00: event, request, recommend versus chat, konfirmasi.
+[ ] 08 — Backend 11.00–13.00: tabel, aturan, transaksi slot dan idempotency.
+[ ] 09 — Login 13.00–14.30: user, logout, admin dan batas peran server.
+[ ] 10 — Docker 14.30–16.00: dua layanan, volume, port, status runtime.
+[ ] 11 — n8n 16.00–20.00: tambah node, parameter, koneksi model dan tiga alat.
+[ ] 12 — Azure 20.00–22.00: placeholder, helper, mode AI, credential di luar rekaman.
+[ ] 13 — AI 22.00–24.00: profil, chat produk, chat slot dan jejak alat nyata.
+[ ] 14 — Reservasi 24.00–26.00: tinjau, konfirmasi, jadwal ulang, batal, panel admin.
+[ ] 15 — Tes 26.00–27.30: output offline dan bukti Azure bertanggal.
+[ ] 16 — Pages 27.30–29.00: .gitignore, Actions berhasil, demo browser publik.
+[ ] 17 — Penutup 29.00–30.00: kontribusi aktual, batas proyek, tiga jenis pengumpulan.
+
+ATURAN SAAT MENGAMBIL GAMBAR
+[ ] Sisakan dua detik diam di awal dan akhir klip.
+[ ] Ketik perintah pendek secara terlihat; blok panjang boleh ditempel lalu dijelaskan.
+[ ] Jangan sekadar scroll kode tanpa menunjukkan input, proses dan keluaran.
+[ ] Folder latihan HTML/CSS/JS terpisah; jangan menimpa file aplikasi utama.
+[ ] Canvas latihan n8n tetap nonaktif dan memakai path berbeda dari workflow utama.
+[ ] Mesin AI yang sudah berjalan tidak diimpor ulang workflow simulasi.
+[ ] Jangan menghapus database atau volume untuk mengulangi setup.
+[ ] Tunggu request login/logout selesai; jangan mengambil banyak percobaan login beruntun.
+[ ] Jika salah ucap, ulangi kalimat; tidak perlu mengulangi inference Azure.
+[ ] Saat mengisi credential, hentikan capture atau pindah ke scene tanpa layar desktop.
+
+PROFIL DAN DEMO
+[ ] Gunakan Pengunjung Demo Video, keluhan kulit kering, tipe Kering, anggaran Rp200.000.
+[ ] Alergi kosong, sudah memiliki Pembersih, kotak perlu peninjauan tidak dicentang.
+[ ] Klik Lihat rekomendasi saya untuk meminta pilihan produk secara eksplisit.
+[ ] Jelaskan tombol rekomendasi memakai aturan; chat pada mode n8n_ai memakai model.
+[ ] Rekam chat produk dan slot SEBELUM contoh penolakan produk.
+[ ] Rp95.000 + Rp120.000 = Rp215.000, melampaui Rp200.000; jelaskan alternatif.
+[ ] Pilih tanggal mendatang yang tersedia, bukan Minggu, dalam rentang kalender.
+[ ] Tampilkan n8n_workflow dan alat yang benar-benar muncul pada trace.
+[ ] Reservasi dibuat melalui tombol konfirmasi, bukan klaim dari chat.
+[ ] Data dan transaksi contoh fiktif; tidak ada pembayaran nyata.
+[ ] Batalkan booking demo dan buka kembali slot yang diblokir saat latihan.
+
+PENYUNTINGAN DAN EKSPOR
+[ ] Klip disusun sesuai urutan; jeda panjang dan salah ucap dipotong.
+[ ] Percepatan diberi label Proses dipercepat; bukti lama diberi tanggal.
+[ ] Narasi sesuai hasil aktual; respons gagal tidak diganti menjadi sukses palsu.
+[ ] Subtitle tidak menutup kode, jejak alat atau total anggaran.
+[ ] Istilah n8n, Azure, SQLite, nama akun, nominal dan nama anggota diperiksa.
+[ ] MKV diremux ke MP4 bila diperlukan; file master dipertahankan.
+[ ] Putar video final dari awal sampai akhir, termasuk bagian perpindahan aplikasi.
+[ ] Tidak ada frame berisi secret; tidak cukup hanya menyamarkan sebagian API key.
+[ ] File final bernama jelas, misalnya Video_Tutorial_BeautyClinic_Kelompok_[Nomor].mp4.
+
+PENGUMPULAN
+[ ] Video tutorial memuat proses pembuatan dan konfigurasi, bukan hanya tur fitur.
+[ ] Presentasi dilengkapi penjelasan login; materi v3 sebelumnya belum memuat login.
+[ ] ZIP sumber terbaru dan panduan menjalankan proyek disertakan.
+[ ] ZIP tidak berisi .env, credential, database, .runtime atau rekaman sensitif.
+[ ] Format, batas ukuran, layanan unggah dan hak akses mengikuti pengumuman dosen.
+[ ] Jika berupa link, uji akses dari browser tanpa akun pemilik.
+[ ] Simpan cadangan; kumpulkan sebelum 7 Desember 2026 pukul 12.00 WIB.
+
+AKUN APLIKASI DEMO
+beauty.user / admin123 — konsultasi dan reservasi akun.
+beauty.admin / admin123 — juga Panel Klinik serta pengelolaan slot.
+Akun tersebut bukan akun pemilik editor n8n.
+
+BATAS PENTING
+GitHub Pages adalah simulasi browser. Bukti LLM direkam pada aplikasi lokal port 8765.
+Satu AI Agent memakai tiga alat baca; tidak ada alat model yang membuat booking.
+Durasi 30 menit, pembagian narator dan jadwal rekaman adalah saran, bukan aturan dosen.
