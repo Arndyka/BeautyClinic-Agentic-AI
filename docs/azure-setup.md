@@ -2,6 +2,8 @@
 
 Panduan pembaruan 1 Desember 2026 untuk BeautyClinic Agentic AI. Materi versi 3 pada `docs/artifacts` mengikuti aktivasi Azure lokal, sedangkan versi 2 tetap menjadi arsip kondisi 27 November 2026. Panduan ini melengkapi bagian model AI pada [deployment guide](deployment-guide.md); hasil pemeriksaan terbaru dicatat di [VERIFICATION.md](VERIFICATION.md).
 
+**Pembaruan akses akun:** sebelum memakai chat aplikasi, login sebagai `beauty.user` atau `beauty.admin` dengan password demo `admin123`. Akun aplikasi terpisah dari pemilik editor n8n. Smoke test terbaru juga melakukan login; rincian tersedia pada [panduan akun](user-access.md). Materi Word/PPT/video v3 mendahului penambahan layar login ini.
+
 **Status terverifikasi 1 Desember 2026 pukul 20.21 WIB:** tujuh dari tujuh pemeriksaan alur Azure–n8n lulus setelah perbaikan penjelasan anggaran. Dua percakapan fiktif melewati model Azure dan alat backend hingga menghasilkan jawaban akhir; tiga pemeriksaan penolakan produk dan batas klinis selesai di backend tanpa memanggil model. Bukti tercatat pada [hasil runtime AI](n8n-ai-runtime-result.json). Dua probe endpoint yang lebih awal hanya menjadi bukti konektivitas, terpisah dari pengujian alur lengkap ini.
 
 ## Runtime dan alur yang dipakai

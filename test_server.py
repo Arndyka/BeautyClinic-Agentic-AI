@@ -219,17 +219,25 @@ class HTTPTests(unittest.TestCase):
         return result
 
     def test_session_cookie_csrf_and_admin_auth(self):
-        status, headers, _ = self.request('GET', '/api/bootstrap')
+        self.assertEqual(self.request('GET', '/api/bootstrap')[0], 401)
+        login_headers = {'Content-Type': 'application/json', 'Origin': f'http://127.0.0.1:{self.port}'}
+        status, headers, _ = self.request('POST', '/api/auth/login',
+                                        {'username': 'beauty.user', 'password': 'admin123'}, login_headers)
         self.assertEqual(status, 200)
         cookie = headers['Set-Cookie']
         self.assertIn('HttpOnly', cookie)
         self.assertIn('SameSite=Strict', cookie)
         self.assertEqual(self.request('GET', '/api/admin')[0], 401)
-        self.assertEqual(self.request('GET', '/api/admin', headers={'X-Admin-Key': 'demo-admin'})[0], 200)
+        self.assertEqual(self.request('GET', '/api/admin', headers={'X-Admin-Key': 'demo-admin'})[0], 401)
+        self.assertEqual(self.request('GET', '/api/admin', headers={'Cookie': cookie})[0], 403)
         h = {'Cookie': cookie, 'Content-Type': 'application/json', 'Origin': 'https://evil.example'}
         self.assertEqual(self.request('POST', '/api/recommend', {}, h)[0], 403)
         h['Origin'] = f'http://127.0.0.1:{self.port}'
         self.assertEqual(self.request('POST', '/api/recommend', {'concern':'kering'}, h)[0], 200)
+        status, headers, _ = self.request('POST', '/api/auth/login',
+                                        {'username': 'beauty.admin', 'password': 'admin123'}, login_headers)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.request('GET', '/api/admin', headers={'Cookie': headers['Set-Cookie']})[0], 200)
 
     def test_health_is_stateless_and_internal_tools_require_bridge_auth(self):
         status,headers,_=self.request('GET','/health')

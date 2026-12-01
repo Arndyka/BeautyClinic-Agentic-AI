@@ -1,6 +1,6 @@
 """Opt-in local n8n AI smoke: two model-eligible chats, no transaction writes.
 
-The client never reads credentials or calls the provider directly. A workflow may
+The client never reads provider credentials or calls the provider directly. A workflow may
 make several model turns for one chat; provider HTTP counts are not observable
 from this test. There are no client retries, including after a partial failure.
 """
@@ -10,6 +10,7 @@ import datetime as dt
 import hashlib
 import http.cookiejar
 import json
+import os
 import re
 import time
 import urllib.error
@@ -143,10 +144,17 @@ def run(args):
         health, headers = client.call('/health', scenario='health')
         check('health_without_session_cookie', health.get('status') == 'ok'
               and not any(key.lower() == 'set-cookie' for key in headers))
+        login = {'username': 'beauty.user', 'password': os.getenv('BEAUTYCLINIC_TEST_PASSWORD', 'admin123')}
+        auth, _ = client.call('/api/auth/login', login, scenario='demo_account_login')
+        check('authenticated_demo_user', auth.get('authenticated') is True
+              and auth.get('user', {}).get('role') == 'user')
         bootstrap, _ = client.call('/api/bootstrap', scenario='bootstrap')
         check('configured_n8n_ai', bootstrap.get('mode') == 'n8n_ai', mode=bootstrap.get('mode'))
         profile = {'concern': 'kulit kering', 'skin_type': 'dry', 'budget': 200000,
                    'allergies': [], 'owned_categories': ['cleanser'], 'needs_review': False}
+        # A shared account retains its explicit opt-out across logins. This test
+        # explicitly requests recommendations again before testing the model.
+        client.call('/api/recommend', profile, scenario='explicit_product_opt_in')
         product, _ = client.call('/api/chat', scenario='products', model_eligible=True, body={
             'message': 'Saya pengunjung fiktif untuk pengujian. Rekomendasikan produk untuk kulit kering '
                        'dari katalog klinik dengan anggaran produk tambahan maksimal Rp200.000. '
@@ -175,6 +183,7 @@ def run(args):
         check('refusal_persists_before_n8n', followup.get('products_opted_out') is True
               and followup.get('products') == [] and names == ['respect_product_preference'], tools=names)
         clinical = Client(args, report)
+        clinical.call('/api/auth/login', login, scenario='clinical_account_login')
         clinical.call('/api/bootstrap', scenario='clinical_bootstrap')
         urgent, _ = clinical.call('/api/chat', scenario='urgent_gate', body={
             'message': 'Bibir bengkak dan sulit bernapas', 'profile': {}})
@@ -189,6 +198,13 @@ def run(args):
             report['error_http_status'] = exc.code
         report['failed_check'] = next((c['name'] for c in report['checks'] if not c['passed']), None)
     finally:
+        for active in (locals().get('client'), locals().get('clinical')):
+            if active is not None:
+                try:
+                    active.call('/api/auth/logout', {}, scenario='logout')
+                except Exception:
+                    report['passed'] = False
+                    report['logout_cleanup_failed'] = True
         requests = report['requests']
         report['request_counts'] = {
             'backend_total': len(requests),

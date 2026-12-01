@@ -1,0 +1,191 @@
+{
+  "passed": true,
+  "local_runtime_only": true,
+  "live_opt_in": true,
+  "client_date": "2026-12-01",
+  "started_at_wib": "2026-12-01T20:50:02.902020+07:00",
+  "runtime": "docker",
+  "n8n_version": "2.49.8",
+  "version_source": "explicit_cli_verification",
+  "test_data": "fictitious_skin_profile",
+  "transaction_writes": 0,
+  "client_retries": 0,
+  "provider_http_requests": null,
+  "provider_count_note": "Not observable here; each workflow chat may use multiple model turns.",
+  "checks": [
+    {
+      "name": "health_without_session_cookie",
+      "passed": true
+    },
+    {
+      "name": "authenticated_demo_user",
+      "passed": true
+    },
+    {
+      "name": "configured_n8n_ai",
+      "passed": true,
+      "mode": "n8n_ai"
+    },
+    {
+      "name": "actual_n8n_ai_product_roundtrip",
+      "passed": true,
+      "tools": [
+        "n8n_workflow",
+        "recommend_products"
+      ],
+      "verified_tool_calls": 1,
+      "nonempty_reply": true,
+      "reply_characters": 1114,
+      "reply_sha256": "57eac097217490af5733904f3e32f259c52f1748610eeb30b7555d38c8e6301a"
+    },
+    {
+      "name": "actual_n8n_ai_slot_roundtrip",
+      "passed": true,
+      "tools": [
+        "n8n_workflow",
+        "get_available_slots"
+      ],
+      "verified_tool_calls": 1,
+      "nonempty_reply": true,
+      "reply_characters": 323,
+      "reply_sha256": "9378e58c52c7cc362fbf489baaf01618a66e35d17848452999a6b37e36c65c5b"
+    },
+    {
+      "name": "refusal_before_n8n",
+      "passed": true,
+      "tools": [
+        "respect_product_preference"
+      ]
+    },
+    {
+      "name": "refusal_persists_before_n8n",
+      "passed": true,
+      "tools": [
+        "respect_product_preference"
+      ]
+    },
+    {
+      "name": "clinical_gate_before_n8n",
+      "passed": true,
+      "tools": [
+        "clinical_boundary"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "scenario": "health",
+      "method": "GET",
+      "path": "/health",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.015
+    },
+    {
+      "scenario": "demo_account_login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.188
+    },
+    {
+      "scenario": "bootstrap",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.0
+    },
+    {
+      "scenario": "explicit_product_opt_in",
+      "method": "POST",
+      "path": "/api/recommend",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.031
+    },
+    {
+      "scenario": "products",
+      "method": "POST",
+      "path": "/api/chat",
+      "model_eligible_chat": true,
+      "http_status": 200,
+      "seconds": 8.313
+    },
+    {
+      "scenario": "slots",
+      "method": "POST",
+      "path": "/api/chat",
+      "model_eligible_chat": true,
+      "http_status": 200,
+      "seconds": 5.141
+    },
+    {
+      "scenario": "refusal",
+      "method": "POST",
+      "path": "/api/chat",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.031
+    },
+    {
+      "scenario": "refusal_followup",
+      "method": "POST",
+      "path": "/api/chat",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.0
+    },
+    {
+      "scenario": "clinical_account_login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.203
+    },
+    {
+      "scenario": "clinical_bootstrap",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.0
+    },
+    {
+      "scenario": "urgent_gate",
+      "method": "POST",
+      "path": "/api/chat",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.016
+    },
+    {
+      "scenario": "logout",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.015
+    },
+    {
+      "scenario": "logout",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "model_eligible_chat": false,
+      "http_status": 200,
+      "seconds": 0.016
+    }
+  ],
+  "requested_slot_date": "2026-12-02",
+  "request_counts": {
+    "backend_total": 13,
+    "backend_chat": 5,
+    "model_eligible_chat": 2,
+    "local_gate_chat": 3,
+    "verified_workflow_roundtrips": 2
+  },
+  "finished_at_wib": "2026-12-01T20:50:16.936627+07:00",
+  "elapsed_seconds": 14.031
+}

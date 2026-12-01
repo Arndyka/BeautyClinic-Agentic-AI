@@ -2,7 +2,8 @@
 // A deliberately local simulation. No API keys, n8n webhook, or external requests.
 // Each change is one IndexedDB readwrite transaction, including its conflict checks.
 window.BeautyClinicDemo = (() => {
- const DB_NAME='beautyclinic-browser-demo-v1', STORE='simulation';
+ const DB_NAME='beautyclinic-browser-demo-v1', STORE='simulation', AUTH_KEY='beautyclinic-demo-auth-v1';
+ const demoAccounts=Object.freeze({'beauty.user':'user','beauty.admin':'admin'});
  const copy=value=>structuredClone(value);
  const doctors=[{id:'dr-ayu',name:'dr. Ayu Demo'},{id:'dr-bima',name:'dr. Bima Demo'}];
  const services=[
@@ -27,7 +28,12 @@ window.BeautyClinicDemo = (() => {
  const addDays=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
  const text=(value,max=500)=>typeof value==='string'?value.trim().slice(0,max):'';
  const list=value=>(Array.isArray(value)?value:typeof value==='string'?value.split(/[,;\n]/):[]).map(v=>text(v,80).toLowerCase()).filter(v=>v&&!['tidak ada','none','tidak','-','no'].includes(v));
- const fail=message=>{throw new Error(message);};
+ const fail=(message,status=400)=>{const error=new Error(message);error.status=status;throw error;};
+ function currentUser(){
+  try{const auth=JSON.parse(sessionStorage.getItem(AUTH_KEY)||'null');if(auth&&Object.hasOwn(demoAccounts,auth.username)&&Number.isFinite(auth.expires_at)&&auth.expires_at>Date.now())return {username:auth.username,role:demoAccounts[auth.username]};sessionStorage.removeItem(AUTH_KEY);return null;}
+  catch{fail('Sesi demo tidak dapat dibaca. Izinkan penyimpanan situs, lalu muat ulang.');}
+ }
+ function authResult(user){return {authenticated:!!user,user};}
  let databasePromise;
  function openDB(){
   if(!databasePromise)databasePromise=new Promise((resolve,reject)=>{
@@ -39,10 +45,9 @@ window.BeautyClinicDemo = (() => {
    req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
   });return databasePromise;
  }
- function ownerID(){
-  try{let owner=sessionStorage.getItem('beautyclinic-demo-owner');if(!owner){owner=crypto.randomUUID();sessionStorage.setItem('beautyclinic-demo-owner',owner);}return owner;}
-  catch{fail('Sesi browser tidak dapat disimpan. Izinkan penyimpanan situs untuk menggunakan demo.');}
- }
+ // This is a visible demonstration of roles, not server-side authentication.
+ // Existing anonymous booking owners stay in IndexedDB and remain visible to admin.
+ const ownerID=user=>'demo-account:'+user.username;
  function emptyState(){return {products:copy(seedProducts),bookings:[],blocked:{},sessions:{},requests:{}};}
  async function transaction(fn){
   const db=await openDB();return new Promise((resolve,reject)=>{
@@ -91,7 +96,7 @@ window.BeautyClinicDemo = (() => {
  const confirmed=body=>{if(body.confirmed!==true)fail('Konfirmasi pengunjung diperlukan.');};
  const stable=value=>JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
  function retry(data,owner,body,action){if(!/^[A-Za-z0-9_-]{4,80}$/.test(body.request_id||''))fail('request_id tidak valid.');const key=owner+'|'+body.request_id,fp=stable({action,payload:body}),old=data.requests[key];if(old&&old.fingerprint!==fp)fail('request_id sudah digunakan dengan isi berbeda.');return {key,fp,old};}
- function owned(data,owner,id){const booking=data.bookings.find(b=>b.id===id&&b.owner===owner);if(!booking)fail('Reservasi tidak ditemukan pada sesi tab ini.');return booking;}
+ function owned(data,owner,id){const booking=data.bookings.find(b=>b.id===id&&b.owner===owner);if(!booking)fail('Reservasi tidak ditemukan pada akun ini.');return booking;}
  function book(data,owner,body){
   confirmed(body);const name=text(body.customer_name,100);if(!name)fail('Nama pengunjung diperlukan.');const ids=body.product_ids||[];if(!Array.isArray(ids)||ids.length>3||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'))fail('Pilih paling banyak tiga produk berbeda.');
   const {key,fp,old}=retry(data,owner,body,'book');if(old)return {booking:record(owned(data,owner,old.booking_id)),replayed:true};const service=services.find(s=>s.id===body.service_id);if(!service||service.requires_consultation)fail('Reservasi demo hanya untuk konsultasi. Tindakan memerlukan penilaian tenaga medis.');
@@ -110,8 +115,21 @@ window.BeautyClinicDemo = (() => {
   if(!p.concern)p.concern=message;const rec=saveRecommendation(data,owner,p);return {mode:'browser_demo',reply:rec.products.length?'Pilihan katalog simulasi: '+rec.products.map(p=>p.name).join(', ')+'. '+rec.message+' Klik rekomendasi untuk melihat harga dan memilih produk.':rec.message,trace:[{tool:'aturan_rekomendasi_produk',summary:rec.products.length+' pilihan setelah filter kebutuhan, stok, anggaran, dan preferensi. Bukan model AI.'}]};
  }
  async function request(path,options={}){
-  const url=new URL(path,location.origin),method=(options.method||'GET').toUpperCase();let body={};try{body=options.body?JSON.parse(options.body):{};}catch{fail('Isi permintaan tidak valid.');}const owner=ownerID();
+  const url=new URL(path,location.origin),method=(options.method||'GET').toUpperCase();let body={};try{body=options.body?JSON.parse(options.body):{};}catch{fail('Isi permintaan tidak valid.');}
+  if(!body||typeof body!=='object'||Array.isArray(body))fail('Isi permintaan tidak valid.');
+  if(url.pathname==='/api/auth/me'&&method==='GET')return authResult(currentUser());
+  if(url.pathname==='/api/auth/login'&&method==='POST'){
+   const username=typeof body.username==='string'?body.username.trim():'';
+   if(!Object.hasOwn(demoAccounts,username)||body.password!=='admin123')fail('Username atau password tidak valid.',401);
+   try{sessionStorage.setItem(AUTH_KEY,JSON.stringify({username,expires_at:Date.now()+8*3600000}));}catch{fail('Sesi demo tidak dapat disimpan. Izinkan penyimpanan situs.');}
+   return authResult(currentUser());
+  }
+  if(url.pathname==='/api/auth/logout'&&method==='POST'){try{sessionStorage.removeItem(AUTH_KEY);}catch{fail('Sesi demo tidak dapat dihapus.');}return authResult(null);}
+  const user=currentUser();if(!user)fail('Silakan masuk untuk melanjutkan.',401);
+  if(url.pathname.startsWith('/api/admin')&&user.role!=='admin')fail('Akses ini hanya untuk pengelola klinik.',403);
+  const owner=ownerID(user);
   return transaction(data=>{
+   if(currentUser()?.username!==user.username)fail('Sesi berubah. Silakan masuk kembali.',401);
    session(data,owner);
    if(url.pathname==='/api/bootstrap'&&method==='GET')return {mode:'browser_demo',clinic:{name:'BeautyClinic Demo Browser',simulation:true,timezone:'Asia/Jakarta'},doctors:copy(doctors),services:copy(services),products:copy(data.products),today:today(),date_min:today(),date_max:addDays(today(),20),disclaimer,integration:{backend:'browser',workflow_mode:'simulation',configured:false}};
    if(url.pathname==='/api/slots'&&method==='GET')return {slots:slots(data,url.searchParams.get('date'),url.searchParams.get('doctor_id'))};

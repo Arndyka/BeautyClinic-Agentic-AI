@@ -6,7 +6,9 @@ Prototipe tugas besar untuk kelompok tiga orang: penjadwalan konsultasi klinik k
 
 Demo publik menyimpan data di browser masing-masing. Untuk menjalankan workflow n8n dan reservasi bersama pada satu backend, gunakan instalasi lokal di bawah. Dokumen Word, PowerPoint, dan bahan tutorial versi terbaru tersedia di [docs/artifacts](docs/artifacts).
 
-**Pembaruan 1 Desember 2026: Azure LLM sudah aktif pada aplikasi lokal melalui n8n.** Tujuh pemeriksaan AI lulus, termasuk rekomendasi dan pencarian slot yang memakai model serta alat backend nyata. Native Microsoft Foundry Chat Model memakai Responses API dan AI Agent versi 3.1 pada runtime n8n 2.49.8. Lihat [panduan Azure](docs/azure-setup.md) dan [bukti runtime AI](docs/n8n-ai-runtime-result.json). GitHub Pages tetap demo browser tanpa panggilan Azure.
+**Akses akun:** login sebagai `beauty.user` atau `beauty.admin`, keduanya memakai password demo `admin123`. User mengakses konsultasi dan reservasinya; admin juga mengelola Panel Klinik. Aplikasi lokal memeriksa akun/peran di server. Pada GitHub Pages, login merupakan simulasi browser. Lihat [panduan akses akun](docs/user-access.md); akun ini terpisah dari login editor n8n.
+
+**Pembaruan 1 Desember 2026: Azure LLM sudah aktif pada aplikasi lokal melalui n8n.** Delapan pemeriksaan integrasi setelah login lulus, termasuk rekomendasi dan pencarian slot yang memakai model serta alat backend nyata. Native Microsoft Foundry Chat Model memakai Responses API dan AI Agent versi 3.1 pada runtime n8n 2.49.8. Lihat [panduan Azure](docs/azure-setup.md) dan [bukti runtime setelah login](docs/n8n-ai-auth-runtime-result.json). GitHub Pages tetap demo browser tanpa panggilan Azure.
 
 Materi terbaru **versi 3** mencakup [rancangan Word](docs/artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.docx), [versi TXT](docs/artifacts/Rancangan_BeautyClinic_Agentic_AI_v3.txt), [presentasi PowerPoint](docs/artifacts/Presentasi_BeautyClinic_Agentic_AI_v3.pptx), [catatan pembicara](docs/artifacts/Catatan_Pembicara_v3.txt), [naskah tutorial](docs/artifacts/Naskah_Tutorial_v3.txt), [video tutorial dengan caption](docs/artifacts/Tutorial_Azure_n8n_v3.webm), dan [tutorial interaktif](docs/artifacts/Tutorial_Azure_n8n_Interaktif_v3.html). Video berdurasi tiga menit tanpa audio menjelaskan langkah setup; video ini bukan rekaman langsung eksekusi. Bukti eksekusi nyata tersedia pada [laporan verifikasi Azure](docs/azure-verification.md).
 
@@ -32,7 +34,7 @@ docker compose restart n8n
 
 Buka aplikasi pada **http://127.0.0.1:8765** dan editor n8n pada **http://localhost:5678**. Ikuti pembuatan akun lokal n8n bila diminta. Jika import/publish melalui CLI belum dapat dilakukan sebelum setup akun, selesaikan setup akun, lalu ulangi kedua perintah tersebut. Pada UI n8n, alternatifnya adalah import file JSON dan pilih **Publish**. Gunakan production webhook, bukan webhook-test. Publikasi dapat memerlukan beberapa detik; restart service n8n bila versi/konfigurasi instance tidak memuat perubahan otomatis.
 
-Compose mematok image n8n `2.49.8`, mengekspos kedua port hanya pada loopback, serta memakai volume terpisah untuk klinik dan n8n. `python n8n/setup.py` membuat `.env` berisi secret baru **hanya jika file belum ada**; tidak mengganti secret yang sudah digunakan. ADMIN_KEY pribadi ada pada `.env`. Jangan commit `.env` atau volume/database.
+Compose mematok image n8n `2.49.8`, mengekspos kedua port hanya pada loopback, serta memakai volume terpisah untuk klinik dan n8n. `python n8n/setup.py` membuat `.env` berisi secret baru **hanya jika file belum ada**; tidak mengganti secret yang sudah digunakan. Nilai ADMIN_KEY lama mungkin masih ada pada `.env`, tetapi akses admin kini memakai login akun dan peran server. Jangan commit `.env` atau volume/database.
 
 ### Alternatif npm lokal
 
@@ -86,7 +88,7 @@ Sumber teknis: [Webhook n8n](https://docs.n8n.io/integrations/builtin/core-nodes
 
 Port alternatif: `python server.py --port 8766`. Database alternatif untuk uji: `python server.py --db path/to/demo.sqlite3`. Jika port sudah dipakai, gunakan port lain; jangan menghentikan proses yang tidak dikenal.
 
-Database dibuat otomatis pada `data/clinic.sqlite3`. Sesi browser disimpan melalui cookie HTTPOnly dan SameSite Strict. Reservasi hanya terlihat pada sesi pembuatnya, kecuali admin. Menghapus cookie membuat akses sesi lama hilang. Ini merupakan mekanisme demo lokal, belum akun pasien produksi.
+Database dibuat otomatis pada `data/clinic.sqlite3`. Sesi login memakai cookie HttpOnly dan SameSite Strict dengan masa berlaku delapan jam. Reservasi terikat ke akun dan tetap dapat dilihat setelah login ulang; admin dapat melihat seluruh reservasi. Kedua akun demo merupakan akun bersama, belum identitas pasien per orang.
 
 ## Mode simulasi dan mode model AI
 
@@ -106,7 +108,7 @@ Isi chat dan profil yang dikirim dapat diteruskan ke provider pada mode API. Gun
 4. Pilih dokter, tanggal, dan slot konsultasi 30 menit. Jadwal demo tersedia 21 hari, Senin–Sabtu, 09.00–17.00 WIB, istirahat 12.00–13.00 WIB.
 5. Periksa nama, waktu, layanan, produk, dan total. Konfirmasi eksplisit untuk membuat reservasi.
 6. Coba pembatalan atau perubahan jadwal. Buka browser/incognito lain untuk menguji perebutan slot.
-7. Buka admin memakai `ADMIN_KEY` dari `.env` lokal untuk melihat reservasi, nilai simulasi, dan blokir slot. Setup n8n membuat kunci acak pribadi; `demo-admin` hanya berlaku pada demo Python tanpa konfigurasi kunci. Admin hanya menerima data reservasi, bukan isi chat.
+7. Keluar lalu login sebagai `beauty.admin` untuk melihat Panel Klinik, nilai reservasi simulasi dan pengelolaan slot. Admin hanya menerima data reservasi, bukan isi chat. Akun `beauty.user` tidak dapat membuka endpoint admin.
 
 ## Aturan bisnis yang diterapkan
 
@@ -139,10 +141,13 @@ Platform implementasi ini adalah **n8n + Python standard library + SQLite + web 
 
 ## API untuk integrasi
 
-Semua POST memerlukan sesi cookie dari bootstrap, `Content-Type: application/json`, dan `Origin` sesuai `http://127.0.0.1:PORT` atau `http://localhost:PORT`. Frontend mengirimnya melalui browser. Tidak ada akses CORS lintas situs.
+Semua POST aplikasi memerlukan `Content-Type: application/json` dan `Origin` sesuai `http://127.0.0.1:PORT` atau `http://localhost:PORT`. Login menerbitkan cookie autentikasi; API bisnis memerlukan login yang masih berlaku. Frontend mengirim cookie melalui browser. Tidak ada akses CORS lintas situs.
 
 | Endpoint | Fungsi |
 | --- | --- |
+| `GET /api/auth/me` | Status login tanpa membocorkan password/token |
+| `POST /api/auth/login` | Login username/password dan penerbitan cookie |
+| `POST /api/auth/logout` | Cabut sesi dan hapus cookie |
 | `GET /api/bootstrap` | Mode, klinik, katalog, dokter, rentang tanggal, disclaimer |
 | `GET /api/slots?date=YYYY-MM-DD&doctor_id=dr-ayu` | Slot dan ketersediaan |
 | `GET /api/bookings` | Reservasi milik sesi |
@@ -151,8 +156,8 @@ Semua POST memerlukan sesi cookie dari bootstrap, `Content-Type: application/jso
 | `POST /api/bookings` | Konfirmasi booking, menggunakan request_id unik |
 | `POST /api/bookings/ID/cancel` | Pembatalan yang dikonfirmasi |
 | `POST /api/bookings/ID/reschedule` | Perubahan slot atomik |
-| `GET /api/admin` | Dashboard, header `X-Admin-Key` wajib |
-| `POST /api/admin/slots` | Blokir/buka slot, header `X-Admin-Key` wajib |
+| `GET /api/admin` | Dashboard, login berperan admin wajib |
+| `POST /api/admin/slots` | Blokir/buka slot, login berperan admin wajib |
 
 Contoh profil:
 
@@ -192,7 +197,7 @@ Flag `--live` mengizinkan dua percakapan sintetis yang dapat melibatkan beberapa
 
 ## Batas penerapan
 
-Prototipe hanya untuk komputer lokal dan data fiktif. Belum menerapkan autentikasi pasien, persetujuan medis nyata, review katalog klinis, audit operasional lengkap, enkripsi basis data, retensi data, sinkronisasi kalender, multi-cabang, atau deploy produksi. Clinical gate berbasis teks dapat melewatkan ungkapan yang tidak dikenal. Peluncuran untuk klinik nyata memerlukan validasi klinis, arsitektur keamanan dan privasi yang sesuai, serta uji operasional terpisah.
+Prototipe hanya untuk komputer lokal dan data fiktif. Login dua akun demo sudah tersedia; belum ada registrasi pasien per orang, reset password, persetujuan medis nyata, review katalog klinis, audit operasional lengkap, enkripsi basis data, retensi data, sinkronisasi kalender, multi-cabang, atau deploy produksi. Clinical gate berbasis teks dapat melewatkan ungkapan yang tidak dikenal. Peluncuran untuk klinik nyata memerlukan validasi klinis, arsitektur keamanan dan privasi yang sesuai, serta uji operasional terpisah.
 
 ## Keterkaitan tugas besar
 

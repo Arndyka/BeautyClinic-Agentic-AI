@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "mode": "backend",
+  "checks": [
+    "anonymous_sees_login",
+    "anonymous_bootstrap_denied",
+    "anonymous_admin_denied",
+    "wrong_password_stays_at_login",
+    "user_consultation_visible",
+    "user_admin_navigation_hidden",
+    "user_admin_get_forbidden",
+    "user_admin_write_forbidden",
+    "user_session_survives_reload",
+    "logout_revokes_access",
+    "logout_hides_private_panels",
+    "admin_lands_in_clinic_panel",
+    "admin_endpoint_allowed",
+    "account_switch_clears_user_draft",
+    "account_switch_clears_chat",
+    "mobile_admin_no_overflow",
+    "late_admin_response_cannot_restore_private_ui",
+    "mobile_login_no_overflow",
+    "admin_to_user_clears_admin_data",
+    "mobile_user_no_overflow",
+    "expired_or_revoked_session_returns_to_login",
+    "no_chat_or_provider_calls",
+    "no_page_errors"
+  ],
+  "booking_writes": 0,
+  "chat_calls": 0
+}

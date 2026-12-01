@@ -12,7 +12,8 @@ services:
       N8N_WORKFLOW_MODE: ${N8N_WORKFLOW_MODE:-simulation}
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/beautyclinic-${N8N_WORKFLOW_MODE:-simulation}
       N8N_BRIDGE_SECRET: ${N8N_BRIDGE_SECRET:?Run python n8n/setup.py first}
-      ADMIN_KEY: ${ADMIN_KEY:?Run python n8n/setup.py first}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:-admin123}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-admin123}
     volumes:
       - clinic_data:/app/data
     restart: unless-stopped

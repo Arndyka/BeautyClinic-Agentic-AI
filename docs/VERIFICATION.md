@@ -1,6 +1,8 @@
 # Verifikasi BeautyClinic versi GitHub dan n8n
 
-**Status terbaru — 1 Desember 2026:** Azure Responses sudah aktif melalui n8n lokal. Hasil akhir: 20 tes backend, 7 tes konfigurasi, 7 pemeriksaan AI nyata, dan satu percakapan UI nyata lulus. Lihat [laporan Azure terbaru](azure-verification.md), [JSON runtime AI](n8n-ai-runtime-result.json), dan [panduan Azure](azure-setup.md).
+**Pembaruan akses akun — 1 Desember 2026:** login `beauty.user` dan `beauty.admin` ditambahkan pada aplikasi lokal serta simulasi Pages. Server membatasi peran dan mempertahankan pemilik reservasi saat login ulang. Sebanyak 20 tes backend, 6 tes auth, 7 tes konfigurasi, 23 pemeriksaan UI akses Docker, dan 8 pemeriksaan Azure setelah login lulus. Lihat [laporan akses](user-access-verification.md), [panduan akun](user-access.md) dan [bukti Azure setelah login](n8n-ai-auth-runtime-result.json).
+
+**Aktivasi Azure sebelumnya — 1 Desember 2026:** Azure Responses sudah aktif melalui n8n lokal. Hasil sebelum penambahan login: 20 tes backend, 7 tes konfigurasi, 7 pemeriksaan AI nyata, dan satu percakapan UI nyata lulus. Lihat [laporan Azure](azure-verification.md), [JSON runtime AI](n8n-ai-runtime-result.json), dan [panduan Azure](azure-setup.md).
 
 ## Riwayat verifikasi 27 November 2026
 

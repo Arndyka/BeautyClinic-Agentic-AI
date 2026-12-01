@@ -23,6 +23,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 JAKARTA = dt.timezone(dt.timedelta(hours=7))
+PASSWORD_ITERATIONS = 600000
+AUTH_SESSION_SECONDS = 8 * 60 * 60
 DISCLAIMER = ('Prototipe edukasi dengan klinik, harga, produk, dan persetujuan katalog simulasi. '
               'Rekomendasi bersifat informasi, bukan diagnosis, resep, atau keputusan tindakan medis. '
               'Reservasi dan pesanan produk hanya tersimpan di demo lokal; tidak ada pembayaran atau pengingat nyata.')
@@ -93,6 +95,8 @@ class ClinicStore:
         self.date_max = (now().date() + dt.timedelta(days=20)).isoformat()
         self.contexts = {}
         self.context_lock = threading.Lock()
+        self.login_attempts = {}
+        self.login_lock = threading.Lock()
         self.initialize()
 
     @contextmanager
@@ -111,6 +115,8 @@ class ClinicStore:
             db.execute('PRAGMA journal_mode=WAL')
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, profile TEXT NOT NULL DEFAULT '{}', eligible TEXT NOT NULL DEFAULT '[]');
+                CREATE TABLE IF NOT EXISTS accounts(username TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('user','admin')), owner TEXT NOT NULL UNIQUE REFERENCES sessions(id), password_salt TEXT NOT NULL, password_hash TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS auth_sessions(token_hash TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES accounts(username), expires_at REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS doctors(id TEXT PRIMARY KEY, name TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS services(id TEXT PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=0), description TEXT NOT NULL, requires_consultation INTEGER NOT NULL, duration_minutes INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=0), stock INTEGER NOT NULL CHECK(stock>=0), description TEXT NOT NULL, tags TEXT NOT NULL, ingredients TEXT NOT NULL, ingredients_complete INTEGER NOT NULL);
@@ -120,6 +126,17 @@ class ClinicStore:
                 CREATE TABLE IF NOT EXISTS booking_items(booking_id TEXT NOT NULL REFERENCES bookings(id), product_id TEXT NOT NULL REFERENCES products(id), name TEXT NOT NULL, price INTEGER NOT NULL, PRIMARY KEY(booking_id,product_id));
                 CREATE TABLE IF NOT EXISTS requests(owner TEXT NOT NULL, request_id TEXT NOT NULL, fingerprint TEXT NOT NULL, booking_id TEXT NOT NULL, PRIMARY KEY(owner,request_id));
             ''')
+            db.execute('BEGIN IMMEDIATE')
+            for username, role, env_key in (('beauty.user', 'user', 'APP_USER_PASSWORD'),
+                                             ('beauty.admin', 'admin', 'APP_ADMIN_PASSWORD')):
+                if db.execute('SELECT 1 FROM accounts WHERE username=?', (username,)).fetchone():
+                    continue
+                salt = secrets.token_hex(16)
+                password = os.getenv(env_key) or 'admin123'
+                hashed = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), bytes.fromhex(salt), PASSWORD_ITERATIONS).hex()
+                owner = secrets.token_urlsafe(32)
+                db.execute('INSERT INTO sessions(id) VALUES (?)', (owner,))
+                db.execute('INSERT OR IGNORE INTO accounts VALUES (?,?,?,?,?)', (username, role, owner, salt, hashed))
             db.executemany('INSERT OR IGNORE INTO doctors VALUES (?,?)', [('dr-ayu','dr. Ayu Demo'), ('dr-bima','dr. Bima Demo')])
             db.executemany('INSERT OR IGNORE INTO services VALUES (?,?,?,?,?,?)', [
                 ('consultation','Konsultasi kebutuhan kulit',100000,'Diskusi dengan tenaga medis mengenai kebutuhan kulit. Data layanan simulasi.',0,30),
@@ -166,6 +183,52 @@ class ClinicStore:
             return False
         with self.connect() as db:
             return db.execute('SELECT 1 FROM sessions WHERE id=?',(sid,)).fetchone() is not None
+
+    def check_login_limit(self, address):
+        stamp = time.monotonic()
+        with self.login_lock:
+            self.login_attempts = {key: value for key, value in self.login_attempts.items() if stamp - value[0] < 60}
+            started, count = self.login_attempts.get(address, (stamp, 0))
+            if count >= 10 or (address not in self.login_attempts and len(self.login_attempts) >= 1024):
+                raise APIError(429, 'Terlalu banyak percobaan masuk. Tunggu satu menit lalu coba kembali.')
+            self.login_attempts[address] = (started, count + 1)
+
+    def login(self, body, address, previous_token=None):
+        self.check_login_limit(address)
+        username, password = body.get('username'), body.get('password')
+        if not isinstance(username, str) or not isinstance(password, str) or len(username) > 80 or len(password) > 1024:
+            raise APIError(401, 'Username atau password tidak sesuai.')
+        username = username.strip()
+        with self.connect() as db:
+            account = db.execute('SELECT * FROM accounts WHERE username=?', (username,)).fetchone()
+            # Unknown users still perform the same password derivation; no account lookup detail is returned.
+            salt = account['password_salt'] if account else '00' * 16
+            expected = account['password_hash'] if account else '00' * 32
+            actual = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), bytes.fromhex(salt), PASSWORD_ITERATIONS).hex()
+            valid = hmac.compare_digest(actual, expected)
+            if not account or not valid:
+                raise APIError(401, 'Username atau password tidak sesuai.')
+            token = secrets.token_urlsafe(32)
+            db.execute('DELETE FROM auth_sessions WHERE expires_at<=?', (time.time(),))
+            if isinstance(previous_token, str):
+                db.execute('DELETE FROM auth_sessions WHERE token_hash=?', (hashlib.sha256(previous_token.encode()).hexdigest(),))
+            db.execute('INSERT INTO auth_sessions VALUES (?,?,?)',
+                       (hashlib.sha256(token.encode()).hexdigest(), username, time.time() + AUTH_SESSION_SECONDS))
+            return token, {'username': username, 'role': account['role'], 'owner': account['owner']}
+
+    def authenticate(self, token):
+        if not isinstance(token, str) or not 32 <= len(token) <= 100:
+            return None
+        with self.connect() as db:
+            account = db.execute('''SELECT a.username,a.role,a.owner FROM auth_sessions s
+                JOIN accounts a ON a.username=s.username WHERE s.token_hash=? AND s.expires_at>?''',
+                (hashlib.sha256(token.encode()).hexdigest(), time.time())).fetchone()
+            return dict(account) if account else None
+
+    def logout(self, token):
+        if isinstance(token, str):
+            with self.connect() as db:
+                db.execute('DELETE FROM auth_sessions WHERE token_hash=?', (hashlib.sha256(token.encode()).hexdigest(),))
 
     def mode(self):
         if os.getenv('AGENT_BACKEND','local') == 'n8n':
@@ -729,16 +792,21 @@ class ClinicHandler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(raw)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        if getattr(self,'new_cookie',None):
+        if getattr(self,'new_cookie',None) is not None:
             self.send_header('Set-Cookie',self.cookie_header())
         self.end_headers()
         self.wfile.write(raw)
 
     def cookie_header(self):
         secure='; Secure' if os.getenv('COOKIE_SECURE','false').lower()=='true' else ''
-        return f'clinic_session={self.new_cookie}; Path=/; HttpOnly; SameSite=Strict{secure}'
+        age = AUTH_SESSION_SECONDS if self.new_cookie else 0
+        return f'clinic_session={self.new_cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={age}{secure}'
 
     def prepare(self, write=False, internal=False, session=True):
+        self.new_cookie = None
+        self.principal = None
+        self.auth_token = None
+        self.owner = None
         port=self.server.server_address[1]
         hosts={f'127.0.0.1:{port}',f'localhost:{port}'}
         hosts.update(x.strip() for x in os.getenv('APP_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -760,26 +828,25 @@ class ClinicHandler(BaseHTTPRequestHandler):
                 raise APIError(403,'Permintaan perubahan harus berasal dari halaman lokal ini.')
             if self.headers.get('Content-Type','').split(';')[0].strip()!='application/json':
                 raise APIError(415,'Gunakan Content-Type application/json.')
-        if not session:
-            self.new_cookie=None
-            return
         cookies=SimpleCookie()
         try: cookies.load(self.headers.get('Cookie',''))
         except Exception: pass
-        sid=cookies['clinic_session'].value if 'clinic_session' in cookies else None
-        self.new_cookie=None
-        if not self.server.store.session_exists(sid):
-            if write:
-                raise APIError(401,'Sesi belum tersedia. Muat ulang halaman terlebih dahulu.')
-            sid=self.server.store.new_session()
-            self.new_cookie=sid
-        self.owner=sid
+        self.auth_token=cookies['clinic_session'].value if 'clinic_session' in cookies else None
+        self.principal=self.server.store.authenticate(self.auth_token)
+        if session and not self.principal:
+            raise APIError(401,'Silakan masuk untuk menggunakan aplikasi.')
+        if self.principal:
+            self.owner=self.principal['owner']
+
+    def auth_payload(self):
+        return {'authenticated': bool(self.principal),
+                'user': {key: self.principal[key] for key in ('username', 'role')} if self.principal else None}
 
     def require_admin(self):
-        expected=os.getenv('ADMIN_KEY','demo-admin')
-        provided=self.headers.get('X-Admin-Key','')
-        if not provided or not hmac.compare_digest(provided,expected):
-            raise APIError(401,'Kunci admin tidak valid.')
+        if not self.principal:
+            raise APIError(401,'Silakan masuk untuk menggunakan aplikasi.')
+        if self.principal['role'] != 'admin':
+            raise APIError(403,'Panel Klinik hanya dapat diakses akun admin.')
 
     def body(self):
         try: size=int(self.headers.get('Content-Length','0'))
@@ -794,12 +861,13 @@ class ClinicHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
-            self.prepare(session=urlparse(self.path).path!='/health')
             parsed=urlparse(self.path)
             path=parsed.path
+            self.prepare(session=path.startswith('/api/') and path!='/api/auth/me')
             query=parse_qs(parsed.query)
             store=self.server.store
             if path=='/health': result={'status':'ok','mode':store.mode()}
+            elif path=='/api/auth/me': result=self.auth_payload()
             elif path=='/api/bootstrap': result=store.bootstrap()
             elif path=='/api/slots': result=store.list_slots(query.get('date',[store.date_min])[0],query.get('doctor_id',[None])[0])
             elif path=='/api/bookings': result=store.bookings(self.owner)
@@ -815,17 +883,25 @@ class ClinicHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            if urlparse(self.path).path=='/internal/tools':
+            path=urlparse(self.path).path
+            if path=='/internal/tools':
                 self.prepare(internal=True)
                 result=self.server.store.internal_tool(self.body())
                 self.send_json(200,result)
                 return
-            self.prepare(write=True)
+            self.prepare(write=True, session=path not in ('/api/auth/login','/api/auth/logout'))
             body=self.body()
-            path=urlparse(self.path).path
             store=self.server.store
             status=200
-            if path=='/api/recommend': result=store.recommend(self.owner,body)
+            if path=='/api/auth/login':
+                self.new_cookie,self.principal=store.login(body,self.client_address[0],self.auth_token)
+                result=self.auth_payload()
+            elif path=='/api/auth/logout':
+                store.logout(self.auth_token)
+                self.new_cookie=''
+                self.principal=None
+                result=self.auth_payload()
+            elif path=='/api/recommend': result=store.recommend(self.owner,body)
             elif path=='/api/chat': result=store.chat(self.owner,body)
             elif path=='/api/bookings':
                 result=store.book(self.owner,body);status=200 if result.get('replayed') else 201
@@ -855,7 +931,7 @@ class ClinicHandler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Cache-Control','no-cache')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-        if self.new_cookie:
+        if self.new_cookie is not None:
             self.send_header('Set-Cookie',self.cookie_header())
         self.end_headers()
         self.wfile.write(content)

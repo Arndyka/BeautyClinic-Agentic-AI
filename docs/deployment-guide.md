@@ -2,6 +2,8 @@
 
 Versi 2, 27 November 2026. Gunakan [VERIFICATION.md](VERIFICATION.md) untuk status publikasi dan hasil pemeriksaan terbaru. Dokumen ini menjelaskan cara menjalankan; adanya berkas konfigurasi tidak membuktikan layanan sudah aktif.
 
+**Pembaruan akses akun 1 Desember:** aplikasi kini meminta login `beauty.user` atau `beauty.admin`, dengan password demo `admin123`. Login lokal menggunakan autentikasi server; login Pages merupakan simulasi. Ikuti [panduan akses akun](user-access.md). Login aplikasi ini terpisah dari akun pemilik n8n.
+
 **Pembaruan 1 Desember 2026 pukul 20.21 WIB:** integrasi Azure Responses melalui n8n lokal telah lulus tujuh pemeriksaan setelah perbaikan penjelasan anggaran, termasuk dua percakapan yang memanggil model dan alat backend. Gunakan [panduan Azure](azure-setup.md) untuk konfigurasi model saat ini dan [bukti runtime AI](n8n-ai-runtime-result.json) untuk hasilnya. GitHub Pages tetap demo browser. Materi v3 mengikuti hasil Azure terbaru; Word, PPT, dan video v2 tetap menjadi arsip kondisi 27 November 2026.
 
 Runtime lokal n8n **2.49.8 melalui Docker** telah diverifikasi pada 27 November 2026 pukul 20.40 WIB: tujuh pemeriksaan lulus, termasuk pemanggilan alat rekomendasi produk dan slot backend melalui workflow simulasi. Bukti historis ini memverifikasi `n8n_simulation`; pada tanggal tersebut API model eksternal untuk `n8n_ai` belum diuji.
